@@ -242,6 +242,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
         <div class="row"><button class="btn" id="recalc" type="button">પંચાંગ ગણો</button></div>
         <div class="calc-out" id="calcout"></div>
 
+        <h3>સ્થળ ઓટો (GPS)</h3>
+        <div class="row"><button class="btn" id="geoBtn" type="button">📍 મારું સ્થળ લો</button></div>
+        <div class="calc-out" id="geoout">સ્થળની પરવાનગી આપશો તો ગામ, દેશ અને નજીકના જળાશયની દિશા આપમેળે ભરાશે. લગ્નની ગણતરી પણ આ સ્થળ પરથી થશે.</div>
+
         <h3>પંચાંગ વિગતો (જરૂર મુજબ સુધારો)</h3>
         <div class="grid">
           <div class="f"><label for="i-samvat">વિક્રમ સંવત</label><select id="i-samvat"></select></div>
@@ -252,13 +256,20 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
           <div class="f"><label for="i-tithi">તિથિ</label><select id="i-tithi"></select></div>
           <div class="f"><label for="i-vaar">વાર</label><select id="i-vaar"></select></div>
           <div class="f"><label for="i-nak">નક્ષત્ર</label><select id="i-nak"></select></div>
+          <div class="f"><label for="i-yog">યોગ</label><select id="i-yog"></select></div>
+          <div class="f"><label for="i-karan">કરણ</label><select id="i-karan"></select></div>
+          <div class="f"><label for="i-lagna">લગ્ન</label><select id="i-lagna"></select></div>
+          <div class="f"><label for="i-srashi">સૂર્યની રાશિ</label><select id="i-srashi"></select></div>
+          <div class="f"><label for="i-crashi">ચંદ્રની રાશિ</label><select id="i-crashi"></select></div>
         </div>
 
         <h3>સ્થળ અને ઉત્સવ વિગતો</h3>
         <div class="grid" id="placeGrid">
           <div class="f"><label for="i-desh">દેશ (પ્રદેશ)</label><input type="text" id="i-desh" placeholder="દા.ત. कच्छ"></div>
           <div class="f"><label for="i-gram">ગ્રામ / નગર</label><input type="text" id="i-gram" value="ભુજ"></div>
-          <div class="f"><label for="i-tat">સમુદ્રસ્ય</label><select id="i-tat"><option value="पूर्वतटे">पूर्वतटे</option><option value="पश्चिमतटे">पश्चिमतटे</option><option value="उत्तरतटे">उत्तरतटे</option><option value="दक्षिणतटे">दक्षिणतटे</option></select></div>
+          <div class="f"><label for="i-jal">જળાશય</label><select id="i-jal"><option value="समुद्रस्य">समुद्रस्य</option><option value="नद्याः">नद्याः</option><option value="सरोवरस्य">सरोवरस्य</option></select></div>
+          <div class="f"><label for="i-jalname">જળાશયનું નામ (વૈકલ્પિક)</label><input type="text" id="i-jalname" placeholder="દા.ત. नर्मदा"></div>
+          <div class="f"><label for="i-tat">તટ (દિશા)</label><select id="i-tat"><option value="पूर्वतटे">पूर्वतटे</option><option value="पश्चिमतटे">पश्चिमतटे</option><option value="उत्तरतटे">उत्तरतटे</option><option value="दक्षिणतटे">दक्षिणतटे</option></select></div>
           <div class="f"><label for="i-mgram">મંદિરનું ગ્રામ</label><input type="text" id="i-mgram" value="ભુજ"></div>
         </div>
         <div class="grid" id="extraGrid" style="margin-top:10px"></div>
@@ -407,6 +418,10 @@ const TITHI=['प्रतिपदायां','द्वितीयाया
 const VAAR=['रवि','इन्दु','भौम','सौम्य','बृहस्पति','शुक्र','शनि'];
 const NAK=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशीर्ष','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वाफाल्गुनी','उत्तराफाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढा','उत्तराषाढा','श्रवण','धनिष्ठा','शतभिषा','पूर्वाभाद्रपदा','उत्तराभाद्रपदा','रेवती'];
 
+const YOGA=['विष्कुम्भ','प्रीति','आयुष्मान्','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा','धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि','व्यतीपात','वरीयान्','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','ऐन्द्र','वैधृति'];
+const KARAN7=['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि'];
+const KARAN=[...KARAN7,'शकुनि','चतुष्पाद','नाग','किंस्तुघ्न'];
+const RASHI=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुम्भ','मीन'];
 const R=Math.PI/180, nm=x=>((x%360)+360)%360, sn=d=>Math.sin(d*R);
 const jdOf=ms=>ms/86400000+2440587.5;
 const msOf=jd=>(jd-2440587.5)*86400000;
@@ -443,6 +458,17 @@ function nextChange(fn,jd){
   for(let i=0;i<24;i++){const m=(a+b)/2; if(fn(m)===v) a=m; else b=m;}
   return b;
 }
+const yogNo=jd=>Math.floor(nm(sunLon(jd)+moonLon(jd)-2*ayan(jd))/(360/27));
+const karanIdx=jd=>{const k=Math.floor(elong(jd)/6); return k===0?10:(k>=57?7+(k-57):(k-1)%7);};
+const rashiOf=lon=>Math.floor(nm(lon)/30);
+const DEF_LAT=23.2500, DEF_LON=69.6693; /* ભુજ: સ્થળ ન મળે ત્યારે */
+function lagnaRashi(jd,lat,lon){
+  const T=(jd-2451545)/36525;
+  const lst=nm(280.46061837+360.98564736629*(jd-2451545)+lon)*R;
+  const eps=(23.439291-0.0130042*T)*R, ph=lat*R;
+  const asc=Math.atan2(Math.cos(lst),-(Math.sin(lst)*Math.cos(eps)+Math.tan(ph)*Math.sin(eps)))/R;
+  return rashiOf(asc-ayan(jd));
+}
 function newMoon(jd0){
   let t=jd0;
   for(let i=0;i<10;i++){let e=elong(t); if(e>180)e-=360; t-=e/12.19;}
@@ -465,6 +491,11 @@ fill('i-month',MONTH_UI.map(m=>[m,m]));
 fill('i-tithi',TITHI.map((t,i)=>[i,(i+1)+' – '+t]));
 fill('i-vaar',VAAR.map((v,i)=>[i,v+'वासरे']));
 fill('i-nak',NAK.map((n,i)=>[i,(i+1)+' – '+n]));
+fill('i-yog',YOGA.map((n,i)=>[i,(i+1)+' – '+n]));
+fill('i-karan',KARAN.map((n,i)=>[i,n]));
+fill('i-lagna',RASHI.map((n,i)=>[i,n]));
+fill('i-srashi',RASHI.map((n,i)=>[i,n]));
+fill('i-crashi',RASHI.map((n,i)=>[i,n]));
 
 let activePujan=null;
 
@@ -487,12 +518,25 @@ function calc(){
   $('i-tithi').value=tn===30?15:(tn<=15?tn-1:tn-16);
   $('i-vaar').value=new Date(Date.UTC(y,m-1,d)).getUTCDay();
   $('i-nak').value=nk;
+  const ll=getLL();
+  $('i-yog').value=yogNo(jd);
+  $('i-karan').value=karanIdx(jd);
+  $('i-srashi').value=rashiOf(sid);
+  $('i-crashi').value=rashiOf(moonLon(jd)-ayan(jd));
+  $('i-lagna').value=lagnaRashi(jd,ll.lat,ll.lon);
   const tEnd=nextChange(tithiNo,jd), nEnd=nextChange(nakNo,jd);
-  $('calcout').innerHTML=`ગણતરી: તિથિ <b>${TITHI[tn===30?15:(tn<=15?tn-1:tn-16)]}</b> (સમાપ્તિ ≈ ${istStr(tEnd)} IST), નક્ષત્ર <b>${NAK[nk]}</b> (સમાપ્તિ ≈ ${istStr(nEnd)} IST)${lm.adhik?'<br><b>અધિક માસ મળ્યો છે, ખાસ ચકાસો.</b>':''}`;
+  $('calcout').innerHTML=`ગણતરી: તિથિ <b>${TITHI[tn===30?15:(tn<=15?tn-1:tn-16)]}</b> (સમાપ્તિ ≈ ${istStr(tEnd)} IST), નક્ષત્ર <b>${NAK[nk]}</b> (સમાપ્તિ ≈ ${istStr(nEnd)} IST)<br>યોગ <b>${YOGA[+$('i-yog').value]}</b>, કરણ <b>${KARAN[+$('i-karan').value]}</b>, લગ્ન <b>${RASHI[+$('i-lagna').value]}</b> (${ll.real?'તમારા સ્થળ પ્રમાણે':'ભુજ પ્રમાણે, સ્થળ લીધું નથી'}), સૂર્ય <b>${RASHI[+$('i-srashi').value]}</b>, ચંદ્ર <b>${RASHI[+$('i-crashi').value]}</b>${lm.adhik?'<br><b>અધિક માસ મળ્યો છે, ખાસ ચકાસો.</b>':''}`;
   renderSankalp();
 }
 
 const V=t=>`<span class="dv${t?'':' blank'}">${t||'______'}</span>`;
+/* બધી પૂજન ફાઈલોમાં સંકલ્પની નક્કી લખેલી પંક્તિઓ (શુભયોગે… / સમુદ્રસ્ય) અહીં આપમેળે બદલાય છે */
+function sankalpPost(h,p){
+  h=h.replace('शुभयोगे शुभकरणे शुभलग्ने शुभराशिस्थिते श्रीसूर्ये शुभराशिस्थिते श्रीचन्द्रे',
+    `${V(p.yogWord+' योगे')} ${V(p.karanWord+' करणे')} ${V(p.lagnaWord+'लग्ने')} ${V(p.sunRashi+'राशिस्थिते')} श्रीसूर्ये ${V(p.moonRashi+'राशिस्थिते')} श्रीचन्द्रे`);
+  h=h.replace(/समुद्रस्य (<span class="dv)/,`${V(p.jal)} $1`);
+  return h;
+}
 function renderSankalp(){
   const v=id=>$(id)?$(id).value.trim():'';
   const month=v('i-month');
@@ -513,6 +557,12 @@ function renderSankalp(){
     tithiWord:tithiWord,
     vaarWord:vaarWord,
     nakWord:NAK[+v('i-nak')]||'',
+    yogWord:YOGA[+v('i-yog')]||'',
+    karanWord:KARAN[+v('i-karan')]||'',
+    lagnaWord:RASHI[+v('i-lagna')]||'',
+    sunRashi:RASHI[+v('i-srashi')]||'',
+    moonRashi:RASHI[+v('i-crashi')]||'',
+    jal:((v('i-jalname')?v('i-jalname')+' ':'')+v('i-jal')),
     desh:v('i-desh'),
     gram:v('i-gram'),
     tat:v('i-tat'),
@@ -522,8 +572,8 @@ function renderSankalp(){
     params[f.id]=v('extra-'+f.id);
     try{localStorage.setItem('pujan_'+activePujan.id+'_'+f.id, params[f.id]);}catch(e){}
   });
-  $('sankalp').innerHTML=activePujan.renderSankalp(params,V);
-  try{['i-desh','i-gram','i-mgram','i-tat'].forEach(k=>localStorage.setItem('abh_'+k,$(k).value));}catch(e){}
+  $('sankalp').innerHTML=sankalpPost(activePujan.renderSankalp(params,V),params);
+  try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>localStorage.setItem('abh_'+k,$(k).value));}catch(e){}
 }
 
 function buildSectionSheet(){
@@ -618,19 +668,146 @@ $('searchPujan').addEventListener('input',(e)=>renderHomeList(e.target.value));
 let mTouched=false;
 $('i-mgram').addEventListener('input',()=>{mTouched=true;});
 $('i-gram').addEventListener('input',()=>{ if(!mTouched) $('i-mgram').value=$('i-gram').value; });
-['i-samvat','i-ayan','i-month','i-adhik','i-paksha','i-tithi','i-vaar','i-nak','i-desh','i-gram','i-tat','i-mgram'].forEach(id=>{
+['i-samvat','i-ayan','i-month','i-adhik','i-paksha','i-tithi','i-vaar','i-nak','i-yog','i-karan','i-lagna','i-srashi','i-crashi','i-jal','i-jalname','i-desh','i-gram','i-tat','i-mgram'].forEach(id=>{
   $(id).addEventListener('input',renderSankalp);$(id).addEventListener('change',renderSankalp);
 });
+
+/* ===== સ્થળ ઓટો: ગામ, દેશ, જળાશય-તટ ===== */
+function getLL(){
+  try{const o=JSON.parse(localStorage.getItem('pujan_ll')||'null'); if(o&&isFinite(o.lat)&&isFinite(o.lon)) return {lat:o.lat,lon:o.lon,real:true};}catch(e){}
+  return {lat:DEF_LAT,lon:DEF_LON,real:false};
+}
+const TAT_NAME={N:'उत्तरतटे',E:'पूर्वतटे',S:'दक्षिणतटे',W:'पश्चिमतटे'};
+const JAL_SEARCH_M=15000;            /* જળાશય શોધવાની ત્રિજ્યા */
+const LAKE_MIN_SPAN_M=2000;          /* આનાથી નાનું તળાવ 'મોટું' ગણાતું નથી */
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+let jalCands=[];
+
+function toXY(lat,lon,lat0,lon0){const k=111320;return [(lon-lon0)*k*Math.cos(lat0*R),(lat-lat0)*k];}
+/* પોલીલાઈન પરનો સૌથી નજીકનો બિંદુ (મીટર, ઉપયોગકર્તા મૂળ બિંદુ) */
+function nearestOnLine(pts,lat0,lon0){
+  let best=null;
+  for(let i=0;i<pts.length-1;i++){
+    const [ax,ay]=toXY(pts[i].lat,pts[i].lon,lat0,lon0),[bx,by]=toXY(pts[i+1].lat,pts[i+1].lon,lat0,lon0);
+    const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+    let t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;
+    const x=ax+t*dx,y=ay+t*dy,d=Math.hypot(x,y);
+    if(!best||d<best.d) best={d,x,y};
+  }
+  return best;
+}
+/* જળાશયથી ઉપયોગકર્તા કઈ દિશામાં (તટ) – 4 દિશા */
+function tatDir(x,y){ /* x,y = જળ-બિંદુ (ઉપયોગકર્તા મૂળમાં); ઉપયોગકર્તા તેની સાપેક્ષ (-x,-y) */
+  const ux=-x,uy=-y;
+  return Math.abs(ux)>Math.abs(uy)?(ux>0?'E':'W'):(uy>0?'N':'S');
+}
+const DIR_GU={N:'ઉત્તર',E:'પૂર્વ',S:'દક્ષિણ',W:'પશ્ચિમ'};
+const KIND_GU={'समुद्रस्य':'સમુદ્ર','नद्याः':'નદી','सरोवरस्य':'તળાવ'};
+
+async function overpass(q){
+  let err;
+  for(const u of OVERPASS){
+    try{
+      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),25000);
+      const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
+      clearTimeout(to);
+      if(r.ok) return await r.json();
+      err=new Error('HTTP '+r.status);
+    }catch(e){err=e;}
+  }
+  throw err;
+}
+async function findWater(lat,lon){
+  const a=`(around:${JAL_SEARCH_M},${lat},${lon})`;
+  const q=`[out:json][timeout:25];(way${a}["natural"="coastline"];way${a}["waterway"="river"]["name"];way${a}["natural"="water"]["water"~"^(lake|reservoir)$"]["name"];relation${a}["natural"="water"]["water"~"^(lake|reservoir)$"]["name"];);out tags geom;`;
+  const j=await overpass(q);
+  const groups={}; /* નામ+પ્રકાર પ્રમાણે એકત્ર કરો */
+  for(const e of j.elements||[]){
+    const t=e.tags||{};
+    let kind=t.natural==='coastline'?'समुद्रस्य':(t.waterway==='river'?'नद्याः':'सरोवरस्य');
+    const name=t['name:gu']||t['name:hi']||t['name:sa']||t.name||'';
+    const lines=e.type==='way'?[e.geometry]:(e.members||[]).filter(m=>m.geometry).map(m=>m.geometry);
+    for(const pts of lines){
+      if(!pts||pts.length<2) continue;
+      const key=kind+'|'+(kind==='समुद्रस्य'?'':name);
+      const g=groups[key]||(groups[key]={kind,name:kind==='समुद्रस्य'?'':name,d:1e12,x:0,y:0,minLa:90,maxLa:-90,minLo:180,maxLo:-180});
+      for(const q of pts){g.minLa=Math.min(g.minLa,q.lat);g.maxLa=Math.max(g.maxLa,q.lat);g.minLo=Math.min(g.minLo,q.lon);g.maxLo=Math.max(g.maxLo,q.lon);}
+      const n=nearestOnLine(pts,lat,lon);
+      if(n&&n.d<g.d){g.d=n.d;g.x=n.x;g.y=n.y;}
+    }
+  }
+  const out=Object.values(groups).filter(g=>{
+    if(g.kind!=='सरोवरस्य') return true;
+    const span=Math.max((g.maxLa-g.minLa)*111320,(g.maxLo-g.minLo)*111320*Math.cos(lat*R));
+    return span>=LAKE_MIN_SPAN_M;
+  });
+  out.sort((a,b)=>a.d-b.d);
+  return out.map(g=>({kind:g.kind,name:g.name,dist:g.d,dir:tatDir(g.x,g.y)}));
+}
+async function reverseGeo(lat,lon){
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=gu,hi,en&lat=${lat}&lon=${lon}`);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return (await r.json()).address||{};
+}
+function applyJal(c){
+  if(!c) return;
+  $('i-jal').value=c.kind;
+  $('i-jalname').value=c.kind==='समुद्रस्य'?'':c.name;
+  $('i-tat').value=TAT_NAME[c.dir];
+  renderSankalp();
+}
+function showGeo(msg){$('geoout').innerHTML=msg;}
+function geoSummary(info){
+  let h=info.head||'';
+  if(info.cands&&info.cands.length){
+    h+=`<br>નજીકના જળાશય: `+info.cands.slice(0,4).map((c,i)=>`<a href="#" data-jal="${i}">${KIND_GU[c.kind]}${c.name?' '+c.name:''} – ${(c.dist/1000).toFixed(1)} કિમી, તમે તેના ${DIR_GU[c.dir]} તટે</a>`).join(' · ');
+    h+=`<br><small>પહેલું આપમેળે લીધું છે; બીજું લેવા તેના પર ટૅપ કરો.</small>`;
+  }else if(info.cands){
+    h+=`<br>${JAL_SEARCH_M/1000} કિમીમાં કોઈ મોટી નદી/તળાવ/સમુદ્ર મળ્યો નથી, જળાશય અને તટ જાતે પસંદ કરો.`;
+  }
+  if(info.warn) h+=`<br><b>${info.warn}</b>`;
+  showGeo(h);
+  $('geoout').querySelectorAll('[data-jal]').forEach(a=>a.onclick=ev=>{ev.preventDefault();applyJal(jalCands[+a.dataset.jal]);});
+}
+async function geoDetect(){
+  if(!navigator.geolocation){showGeo('આ બ્રાઉઝરમાં સ્થળ સુવિધા નથી. સ્થળ જાતે ભરો.');return;}
+  showGeo('સ્થળ મેળવી રહ્યા છીએ…');
+  let pos;
+  try{
+    pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:15000,maximumAge:600000}));
+  }catch(e){showGeo('સ્થળની પરવાનગી મળી નથી અથવા સ્થળ મળ્યું નથી. સ્થળ જાતે ભરો.');return;}
+  const lat=pos.coords.latitude, lon=pos.coords.longitude;
+  try{localStorage.setItem('pujan_ll',JSON.stringify({lat,lon}));}catch(e){}
+  calc(); /* લગ્ન નવા સ્થળ પ્રમાણે */
+  const info={head:`સ્થળ મળ્યું (${lat.toFixed(3)}, ${lon.toFixed(3)}).`};
+  const [ad,wt]=await Promise.allSettled([reverseGeo(lat,lon),findWater(lat,lon)]);
+  if(ad.status==='fulfilled'){
+    const a=ad.value, foreign=a.country_code&&a.country_code.toLowerCase()!=='in';
+    const gram=a.city||a.town||a.village||a.hamlet||a.suburb||a.municipality||'';
+    const desh=foreign?(a.country||''):(a.state_district||a.county||a.state||'');
+    if(gram){$('i-gram').value=gram; if(!mTouched) $('i-mgram').value=gram;}
+    if(desh) $('i-desh').value=desh;
+    info.head+=` ગામ/નગર: <b>${gram||'—'}</b>, દેશ/પ્રદેશ: <b>${desh||'—'}</b>${a.country?` (દેશ: ${a.country})`:''}.`;
+    if(foreign) info.warn='ભારતની બહારનું સ્થળ છે: સંકલ્પમાં “भारतवर्षे/जम्बुद्वीपे” વગેરે પંક્તિ નક્કી લખેલી છે, તે જાતે ચકાસજો.';
+  }else info.head+=' ગામ/દેશ મેળવી શકાયા નથી (ઇન્ટરનેટ/સર્વર).';
+  if(wt.status==='fulfilled'){jalCands=wt.value; info.cands=jalCands; if(jalCands.length) applyJal(jalCands[0]);}
+  else info.head+=' જળાશય શોધી શકાયું નથી (ઇન્ટરનેટ/સર્વર), જાતે પસંદ કરો.';
+  renderSankalp();
+  geoSummary(info);
+}
+$('geoBtn').onclick=geoDetect;
+
 $('recalc').onclick=calc;
 $('i-date').addEventListener('change',calc);$('i-time').addEventListener('change',calc);
 
-try{['i-desh','i-gram','i-mgram','i-tat'].forEach(k=>{const s=localStorage.getItem('abh_'+k);if(s!==null)$(k).value=s;});
+try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>{const s=localStorage.getItem('abh_'+k);if(s!==null)$(k).value=s;});
     if($('i-mgram').value!==$('i-gram').value) mTouched=true;}catch(e){}
 
 (function init(){
   const n=new Date(Date.now()+19800000);
   $('i-date').value=`${n.getUTCFullYear()}-${pad2(n.getUTCMonth()+1)}-${pad2(n.getUTCDate())}`;
   calc();
+  try{ if(navigator.permissions&&navigator.permissions.query) navigator.permissions.query({name:'geolocation'}).then(r=>{ if(r.state==='granted') geoDetect(); }); }catch(e){}
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
