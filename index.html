@@ -5,89 +5,119 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5a0f1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>પૂજન વિધિ સંગ્રહ</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" id="manifestLink" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f2ee; --card:#ffffff; --ink:#2a1d1b; --muted:#6f5f5a;
-  --vermilion:#c8321b; --maroon:#5a0f1c; --gold:#a97c1f; --gold-soft:#e8d6a6;
+  --vermilion:#c8321b; --maroon:#5a0f1c; --maroon-dark:#3f0912;
+  --gold:#a97c1f; --gold-soft:#e8d6a6;
   --tint:#fbf3e6; --tint-ink:#7a3a0c; --line:#e7dccb;
   --mantra-bg:#fff4f1; --mantra-ink:#8c1d10;
   --fs:18px; --c1:#8a1c1c; --c2:#1f4f8a;
   --guj:'Noto Sans Gujarati','Shruti','Nirmala UI',system-ui,sans-serif;
   --dev:'Noto Serif Devanagari','Mangal','Nirmala UI','Kokila',serif;
+  --shadow:0 4px 14px rgba(90,15,28,.07);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;scroll-padding-top:12px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--guj);font-size:var(--fs);line-height:1.75;padding-bottom:env(safe-area-inset-bottom,0)}
+html{scroll-behavior:smooth;scroll-padding-top:108px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--guj);font-size:var(--fs);line-height:1.78;padding-bottom:env(safe-area-inset-bottom,0)}
 
-.bar{position:sticky;top:0;z-index:20;background:var(--maroon);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px}
+/* Top App Bar */
+.bar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--maroon),var(--maroon-dark));color:#fff;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.16)}
 .bar-row{max-width:860px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
-.bar-left{display:flex;align-items:center;gap:8px}
-.bar-title{font-weight:600;font-size:16px;letter-spacing:.2px}
-.tools{display:flex;gap:6px}
-.tools button,.back-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);min-width:38px;height:34px;border-radius:8px;font:600 14px var(--guj);cursor:pointer;padding:0 10px}
+.bar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.bar-title{font-weight:700;font-size:17px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:6px;flex-shrink:0}
+.tools button,.back-btn,.install-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);
+  min-width:38px;height:36px;border-radius:10px;font:600 14px var(--guj);cursor:pointer;padding:0 11px;transition:background .15s}
+.tools button:active,.back-btn:active{background:rgba(255,255,255,.26)}
 .back-btn{display:none}
-.back-btn.show{display:inline-flex;align-items:center}
+.back-btn.show{display:inline-flex;align-items:center;gap:4px}
+.install-btn{display:none;background:var(--gold);border-color:#ffd27a;color:#fff;font-weight:700}
+.install-btn.show{display:inline-flex;align-items:center;gap:5px}
+
+/* Section Quick Nav Bar */
+.sec-nav{display:none;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.sec-nav::-webkit-scrollbar{display:none}
+.sec-nav.show{display:block}
+.sec-nav-inner{max-width:860px;margin:auto;display:flex;gap:6px}
+.nav-pill{display:inline-block;padding:5px 13px;border-radius:999px;background:var(--tint);color:var(--maroon);border:1px solid var(--gold-soft);font:600 13px var(--guj);text-decoration:none}
+.nav-pill:active{background:var(--maroon);color:#fff}
 
 .sync-banner{display:none;background:#1f5c38;color:#fff;font-size:.78em;text-align:center;padding:6px 12px}
 .sync-banner.show{display:block}
 
-main{max-width:860px;margin:auto;padding:16px 12px 90px}
+main{max-width:860px;margin:auto;padding:18px 14px 96px}
 
-/* Home list */
-.home-head{text-align:center;margin:8px 0 18px}
-.home-head .inv{color:var(--vermilion);font-weight:600;font-size:.82em;margin:0}
-.home-head h1{margin:4px 0;font-size:1.7em;color:var(--maroon)}
-.pujan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.pujan-card{background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:18px 16px;text-align:center;cursor:pointer;box-shadow:0 2px 5px rgba(60,30,20,.06)}
-.pujan-card:active{transform:scale(.99)}
-.pujan-card h2{margin:0 0 4px;font-size:1.15em;color:var(--maroon)}
-.pujan-card p{margin:0;font-size:.78em;color:var(--muted)}
+/* Home View */
+.home-banner{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--maroon);border-radius:16px;padding:22px 18px;text-align:center;margin-bottom:18px;box-shadow:var(--shadow)}
+.home-banner .inv{color:var(--vermilion);font-weight:700;font-size:.82em;margin:0;letter-spacing:.3px}
+.home-banner h1{margin:6px 0 4px;font-size:1.65em;color:var(--maroon);line-height:1.25}
+.home-banner p{margin:0;font-size:.82em;color:var(--muted)}
 
-/* Pujan view */
-.hero{position:relative;text-align:center;padding:64px 20px 26px;margin:6px 0 20px}
-.hero svg{position:absolute;inset:0;width:100%;height:100%}
-.hero svg path{fill:var(--card);stroke:var(--gold);stroke-width:2.2;vector-effect:non-scaling-stroke}
-.hero>*{position:relative}
-.hero .inv{color:var(--vermilion);font-weight:600;font-size:.82em;margin:0}
-.hero h1{margin:6px 0 4px;font-size:2.15em;line-height:1.2;color:var(--maroon);font-weight:700}
-.hero .sub{color:var(--muted);font-size:.8em;margin:0}
+.pujan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pujan-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:16px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .15s}
+.pujan-card:active{transform:scale(.985);border-color:var(--vermilion)}
+.pujan-card-info{text-align:left}
+.pujan-num{display:inline-block;font-size:.7em;font-weight:700;color:var(--tint-ink);background:var(--tint);padding:2px 9px;border-radius:999px;margin-bottom:4px}
+.pujan-card h2{margin:0 0 2px;font-size:1.08em;color:var(--maroon);font-weight:700}
+.pujan-card p{margin:0;font-size:.76em;color:var(--muted)}
+.pujan-go{width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--maroon);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
 
-details.setup{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
-details.setup>summary{cursor:pointer;padding:13px 14px;font-weight:600;color:var(--maroon);list-style:none;display:flex;flex-direction:column;align-items:center;text-align:center}
+/* Pujan Header Card (Clean, No Arrow) */
+.pujan-header{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:16px;padding:22px 18px;text-align:center;margin-bottom:16px;box-shadow:var(--shadow)}
+.pujan-header .inv{color:var(--vermilion);font-weight:700;font-size:.8em;margin:0}
+.pujan-header h1{margin:6px 0 4px;font-size:1.85em;line-height:1.25;color:var(--maroon);font-weight:700}
+.pujan-header .sub{color:var(--muted);font-size:.8em;margin:0}
+
+/* Collapsible Sankalp Settings */
+details.setup{background:var(--card);border:1px solid var(--gold);border-radius:14px;margin-bottom:18px;box-shadow:var(--shadow);overflow:hidden}
+details.setup>summary{cursor:pointer;padding:13px 16px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(to right,#fffdf9,var(--tint))}
 details.setup>summary::-webkit-details-marker{display:none}
-details.setup>summary small{font-weight:400;color:var(--muted);font-size:.72em}
-.setup-body{padding:0 14px 14px;border-top:1px solid var(--line)}
-.setup-body h3{font-size:.85em;text-align:center;margin:16px 0 8px;color:var(--muted);font-weight:600}
+.setup-sum-left{text-align:left}
+.setup-sum-title{font-weight:700;color:var(--maroon);font-size:.92em;display:block}
+.setup-sum-meta{font-size:.75em;color:var(--tint-ink);display:block;margin-top:2px}
+.setup-toggle{font-size:.74em;font-weight:700;color:var(--vermilion);background:#fff;border:1px solid var(--gold-soft);padding:5px 11px;border-radius:999px;white-space:nowrap}
+details.setup[open] .setup-toggle::after{content:" ▲"}
+details.setup:not([open]) .setup-toggle::after{content:" ▼"}
+
+.setup-body{padding:6px 16px 18px;border-top:1px solid var(--line);background:var(--card)}
+.setup-body h3{font-size:.84em;margin:16px 0 8px;color:var(--maroon);font-weight:700;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.f{display:flex;flex-direction:column;gap:3px}
+.f{display:flex;flex-direction:column;gap:4px}
 .f label{font-size:.72em;color:var(--muted);font-weight:600}
-.f input,.f select{font:inherit;font-size:.8em;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
-.f.chk{flex-direction:row;align-items:center;gap:8px;min-height:40px}
-.f.chk input{min-height:0;width:20px;height:20px}
-.note{font-size:.75em;color:var(--tint-ink);background:var(--tint);border-radius:8px;padding:8px 10px;margin:10px 0 0}
-.calc-out{font-size:.75em;color:var(--muted);margin-top:8px;text-align:center}
-.btn{font:600 .8em var(--guj);background:var(--vermilion);color:#fff;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;min-height:40px}
-.btn.ghost{background:transparent;color:var(--maroon);border:1px solid var(--gold)}
+.f input,.f select{font:inherit;font-size:.82em;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:42px}
+.f input:focus,.f select:focus{border-color:var(--gold);background:#fff;outline:none}
+.f.chk{flex-direction:row;align-items:center;gap:8px;min-height:42px}
+.f.chk input{min-height:0;width:20px;height:20px;accent-color:var(--maroon)}
+.calc-out{font-size:.75em;color:var(--tint-ink);background:var(--tint);padding:8px 10px;border-radius:8px;margin-top:10px;text-align:center}
+.btn{font:600 .8em var(--guj);background:var(--vermilion);color:#fff;border:0;border-radius:999px;padding:9px 20px;cursor:pointer;min-height:40px}
+.btn.ghost{background:var(--tint);color:var(--maroon);border:1px solid var(--gold)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
 
-section.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 18px 20px;margin-bottom:20px;box-shadow:0 1px 2px rgba(60,30,20,.05)}
-section.sec>h2{margin:0 0 18px;font-size:1.22em;color:var(--maroon);font-weight:700;text-align:center;line-height:1.4}
-section.sec>h2::after{content:"";display:block;width:56px;height:3px;border-radius:3px;background:var(--gold);margin:10px auto 0}
-.jay{text-align:center;font-weight:700;margin:14px 0;line-height:1.7}
-.guide{background:var(--tint);color:var(--tint-ink);border:1px solid #f0dfc0;border-radius:10px;padding:9px 14px;margin:12px 0;font-size:.88em;text-align:center}
-.sk{font-family:var(--dev);text-align:center;font-size:1.02em;line-height:2;margin:8px 0;overflow-wrap:anywhere}
+/* Vidhi Sections */
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 18px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+section.sec>h2{margin:0 0 16px;font-size:1.18em;color:var(--maroon);font-weight:700;text-align:center;line-height:1.4}
+section.sec>h2::after{content:"";display:block;width:48px;height:3px;border-radius:3px;background:var(--gold);margin:8px auto 0}
+.jay{text-align:center;font-weight:700;margin:14px 0;line-height:1.75}
+.guide{background:var(--tint);color:var(--tint-ink);border:1px solid #f0dfc0;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:.86em;text-align:center}
+.sk{font-family:var(--dev);text-align:center;font-size:1.02em;line-height:2.05;margin:8px 0;overflow-wrap:anywhere}
 .sk.left{text-align:left}
-.mantra{font-family:var(--dev);text-align:center;background:var(--mantra-bg);color:var(--mantra-ink);font-weight:600;border:1px solid #f3d5cd;border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
-.ref{display:inline-block;font:500 .7em var(--guj);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
-.step{padding:20px 0 6px;margin:0;border-top:1px solid var(--line)}
+.mantra{font-family:var(--dev);text-align:center;background:var(--mantra-bg);color:var(--mantra-ink);font-weight:600;border:1px solid #f3d5cd;border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
+.ref{display:inline-block;font:500 .68em var(--guj);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.step{padding:18px 0 6px;margin:0;border-top:1px solid var(--line)}
 section.sec>h2+.step{border-top:0;padding-top:0}
 .st-head{display:flex;justify-content:center;margin:2px 0 12px}
-.st-title{display:inline-block;font-family:var(--dev);font-weight:600;font-size:1.05em;line-height:1.6;margin:0;text-align:center;color:var(--maroon);background:var(--tint);border:1px solid var(--gold);border-radius:999px;padding:5px 26px;outline:1px solid var(--gold-soft);outline-offset:3px}
+.st-title{display:inline-block;font-family:var(--dev);font-weight:600;font-size:1.02em;line-height:1.55;margin:0;text-align:center;color:var(--maroon);background:var(--tint);border:1px solid var(--gold);border-radius:999px;padding:5px 22px}
 .pad{margin:18px 0}
 .pad h3{margin:0 0 6px;text-align:center;color:var(--maroon);font-size:1em}
 .pad p{margin:0;text-align:center;line-height:1.95}
@@ -96,27 +126,27 @@ section.sec>h2+.step{border-top:0;padding-top:0}
 .al{display:block}
 .g0{color:var(--c1)}
 .g1{color:var(--c2)}
-table.tb{width:100%;border-collapse:collapse;font-size:.85em;margin:8px 0}
+table.tb{width:100%;border-collapse:collapse;font-size:.84em;margin:8px 0}
 .tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:center;vertical-align:top}
 .tb th{background:var(--tint);color:var(--maroon)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px}
-.two div{font-family:var(--dev);font-size:.85em;line-height:1.9;text-align:center}
-.two h4{font-family:var(--guj);color:var(--maroon);margin:12px 0 4px;font-size:1em;text-align:center}
 .dv{color:var(--vermilion);font-weight:700;border-bottom:1.5px dotted var(--vermilion);padding:0 2px;white-space:nowrap}
 .dv.blank{color:var(--muted);border-bottom-style:solid}
-.sank{font-family:var(--dev);text-align:justify;text-justify:inter-word;line-height:2.25;font-size:1em;padding:12px;border:1px dashed var(--gold);border-radius:8px;background:var(--bg)}
+.sank{font-family:var(--dev);text-align:justify;text-justify:inter-word;line-height:2.25;font-size:1em;padding:14px;border:1px dashed var(--gold);border-radius:10px;background:var(--bg)}
+
+.top-btn{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;width:44px;height:44px;border-radius:50%;
+  border:0;background:var(--maroon);color:#fff;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.22);cursor:pointer;display:none}
+.top-btn.show{display:flex;align-items:center;justify-content:center}
+
 @media (max-width:560px){
   :root{--fs:17px}
-  .hero{padding-top:56px}
-  .hero h1{font-size:1.9em}
+  .pujan-header h1{font-size:1.65em}
   .sank{text-align:left;line-height:2.1}
 }
 @media print{
-  .bar,details.setup,.row,.sync-banner,#homeView{display:none!important}
+  .bar,.sec-nav,details.setup,.row,.sync-banner,#homeView,.top-btn{display:none!important}
   body{background:#fff;color:#000;font-size:14px}
-  section.sec{border:0;padding:0;break-inside:auto}
+  section.sec{border:0;box-shadow:none;padding:0;break-inside:auto}
   .step{break-inside:avoid}
-  .hero svg{display:none}.hero{padding:0}
 }
 </style>
 </head>
@@ -131,35 +161,45 @@ table.tb{width:100%;border-collapse:collapse;font-size:.85em;margin:8px 0}
       <div class="bar-title" id="barTitle">પૂજન વિધિ સંગ્રહ</div>
     </div>
     <div class="tools">
+      <button class="install-btn" id="installBtn" type="button">એપ ઇન્સ્ટોલ</button>
       <button id="fm" aria-label="અક્ષર નાના કરો">A−</button>
       <button id="fp" aria-label="અક્ષર મોટા કરો">A+</button>
     </div>
   </div>
 </header>
 
+<nav class="sec-nav" id="secNav"><div class="sec-nav-inner" id="secNavInner"></div></nav>
+
 <main>
-  <!-- હોમ સ્ક્રીન: પૂજન યાદી -->
+  <!-- હોમ સ્ક્રીન -->
   <div id="homeView">
-    <div class="home-head">
+    <div class="home-banner">
       <p class="inv">॥ શ્રીસ્વામિનારાયણો વિજયતેતરામ્ ॥</p>
       <h1>પૂજન વિધિ સંગ્રહ</h1>
+      <p>શ્રી સ્વામિનારાયણ મંદિર, ભુજ-કચ્છ</p>
     </div>
     <div class="pujan-grid" id="pujanGrid"></div>
   </div>
 
   <!-- પૂજન વિધિ સ્ક્રીન -->
   <div id="pujanView" style="display:none">
-    <div class="hero">
-      <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true"><path d="M3 197 V92 C3 70 38 70 58 52 C80 33 112 28 160 4 C208 28 240 33 262 52 C282 70 317 70 317 92 V197 Z"/></svg>
+    <div class="pujan-header">
       <p class="inv">॥ શ્રીસ્વામિનારાયણો વિજયતેતરામ્ ॥</p>
       <h1 id="pujanTitle"></h1>
       <p class="sub" id="pujanSub"></p>
     </div>
 
-    <details class="setup" id="setup" open>
-      <summary><span>સંકલ્પની વિગતો ભરો</span><small>ખોલો / બંધ કરો</small></summary>
+    <!-- ડિફોલ્ટ બંધ (Collapsed) સંકલ્પ સેટિંગ્સ -->
+    <details class="setup" id="setup">
+      <summary>
+        <div class="setup-sum-left">
+          <span class="setup-sum-title">સંકલ્પની વિગતો (પંચાંગ અને સ્થળ)</span>
+          <span class="setup-sum-meta" id="setupPreview">લોડ થઈ રહ્યું છે...</span>
+        </div>
+        <span class="setup-toggle">ફેરફાર</span>
+      </summary>
       <div class="setup-body">
-        <h3>પંચાંગ (તારીખ-સમય પરથી ગણતરી)</h3>
+        <h3>તારીખ અને સમય પરથી ઓટો પંચાંગ</h3>
         <div class="grid">
           <div class="f"><label for="i-date">તારીખ</label><input type="date" id="i-date"></div>
           <div class="f"><label for="i-time">સમય (IST)</label><input type="time" id="i-time" value="07:00"></div>
@@ -167,7 +207,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.85em;margin:8px 0}
         <div class="row"><button class="btn" id="recalc" type="button">પંચાંગ ગણો</button></div>
         <div class="calc-out" id="calcout"></div>
 
-        <h3>પંચાંગ (સુધારી શકાય)</h3>
+        <h3>પંચાંગ વિગતો (જરૂર મુજબ સુધારો)</h3>
         <div class="grid">
           <div class="f"><label for="i-samvat">વિક્રમ સંવત</label><select id="i-samvat"></select></div>
           <div class="f"><label for="i-ayan">અયન</label><select id="i-ayan"><option value="उत्तरायणे">उत्तरायणे</option><option value="दक्षिणायने">दक्षिणायने</option></select></div>
@@ -179,10 +219,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:.85em;margin:8px 0}
           <div class="f"><label for="i-nak">નક્ષત્ર</label><select id="i-nak"></select></div>
         </div>
 
-        <h3>સ્થળ અને વિગતો</h3>
+        <h3>સ્થળ અને ઉત્સવ વિગતો</h3>
         <div class="grid" id="placeGrid">
-          <div class="f"><label for="i-desh">દેશ (પ્રદેશ)</label><input type="text" id="i-desh" placeholder="મંદિર પાસેથી પુષ્ટિ કરો"></div>
-          <div class="f"><label for="i-gram">ગ્રામ</label><input type="text" id="i-gram" value="ભુજ"></div>
+          <div class="f"><label for="i-desh">દેશ (પ્રદેશ)</label><input type="text" id="i-desh" placeholder="દા.ત. कच्छ"></div>
+          <div class="f"><label for="i-gram">ગ્રામ / નગર</label><input type="text" id="i-gram" value="ભુજ"></div>
           <div class="f"><label for="i-tat">સમુદ્રસ્ય</label><select id="i-tat"><option value="पूर्वतटे">पूर्वतटे</option><option value="पश्चिमतटे">पश्चिमतटे</option><option value="उत्तरतटे">उत्तरतटे</option><option value="दक्षिणतटे">दक्षिणतटे</option></select></div>
           <div class="f"><label for="i-mgram">મંદિરનું ગ્રામ</label><input type="text" id="i-mgram" value="ભુજ"></div>
         </div>
@@ -194,9 +234,63 @@ table.tb{width:100%;border-collapse:collapse;font-size:.85em;margin:8px 0}
   </div>
 </main>
 
+<button class="top-btn" id="topBtn" type="button" aria-label="ઉપર જાઓ">↑</button>
+
 <script src="pujans/list.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+
+/* Generate PNG Icons dynamically so Android Chrome always offers WebAPK App Install */
+(function attachDynamicManifest(){
+  try{
+    const makeIcon=(size)=>{
+      const c=document.createElement('canvas'); c.width=c.height=size;
+      const ctx=c.getContext('2d');
+      ctx.fillStyle='#5a0f1c';
+      ctx.beginPath(); ctx.roundRect(0,0,size,size,size*0.22); ctx.fill();
+      ctx.strokeStyle='#e8d6a6'; ctx.lineWidth=size*0.025;
+      ctx.beginPath(); ctx.arc(size/2,size/2,size*0.41,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='#ffd27a'; ctx.font=`bold ${size*0.34}px serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('ॐ',size/2,size*0.44);
+      ctx.fillStyle='#ffffff'; ctx.font=`bold ${size*0.12}px sans-serif`;
+      ctx.fillText('પૂજન વિધિ',size/2,size*0.72);
+      return c.toDataURL('image/png');
+    };
+    const manifest={
+      name:'પૂજન વિધિ સંગ્રહ',
+      short_name:'પૂજન વિધિ',
+      description:'ઓટો પંચાંગ અને સંકલ્પ સાથેની પૂજન વિધિ એપ',
+      start_url:location.href.split('#')[0],
+      scope:new URL('./',location.href).href,
+      display:'standalone',
+      background_color:'#f4f2ee',
+      theme_color:'#5a0f1c',
+      orientation:'portrait-primary',
+      icons:[
+        {src:makeIcon(192),sizes:'192x192',type:'image/png',purpose:'any maskable'},
+        {src:makeIcon(512),sizes:'512x512',type:'image/png',purpose:'any maskable'}
+      ]
+    };
+    const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+    $('manifestLink').href=URL.createObjectURL(blob);
+  }catch(e){}
+})();
+
+/* Install prompt handling */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  $('installBtn').classList.add('show');
+});
+$('installBtn').onclick=async()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  $('installBtn').classList.remove('show');
+};
 
 /* HTML Helpers passed to pujan files */
 let K=0;
@@ -223,6 +317,12 @@ try{fs=parseInt(localStorage.getItem('abh_fs'))||18;}catch(e){}
 function setFs(v){fs=Math.max(14,Math.min(28,v));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('abh_fs',fs);}catch(e){}}
 setFs(fs);
 $('fm').onclick=()=>setFs(fs-1);$('fp').onclick=()=>setFs(fs+1);
+
+/* Scroll to top button */
+window.addEventListener('scroll',()=>{
+  $('topBtn').classList.toggle('show',window.scrollY>320);
+},{passive:true});
+$('topBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
 /* Panchang Engine */
 const MONTHS=['वैशाख','ज्येष्ठ','आषाढ','श्रावण','भाद्रपद','आश्विन','कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन','चैत्र'];
@@ -319,17 +419,24 @@ function calc(){
 
 const V=t=>`<span class="dv${t?'':' blank'}">${t||'______'}</span>`;
 function renderSankalp(){
-  if(!activePujan || !$('sankalp')) return;
   const v=id=>$(id)?$(id).value.trim():'';
+  const month=v('i-month');
+  const paksha=v('i-paksha');
+  const tithiWord=TITHI[+v('i-tithi')]||'';
+  const vaarWord=VAAR[+v('i-vaar')]||'';
+  const gram=v('i-gram')||'ભુજ';
+  $('setupPreview').textContent=`${month} ${paksha} · ${tithiWord} · ${vaarWord}વાસર · ${gram}`;
+
+  if(!activePujan || !$('sankalp')) return;
   const params={
     samvat:v('i-samvat'),
     samvatWord:SAMVAT[v('i-samvat')]||'',
     ayan:v('i-ayan'),
-    month:v('i-month'),
+    month:month,
     adhik:$('i-adhik').checked?'अधिक ':'',
-    paksha:v('i-paksha'),
-    tithiWord:TITHI[+v('i-tithi')]||'',
-    vaarWord:VAAR[+v('i-vaar')]||'',
+    paksha:paksha,
+    tithiWord:tithiWord,
+    vaarWord:vaarWord,
     nakWord:NAK[+v('i-nak')]||'',
     desh:v('i-desh'),
     gram:v('i-gram'),
@@ -344,12 +451,26 @@ function renderSankalp(){
   try{['i-desh','i-gram','i-mgram','i-tat'].forEach(k=>localStorage.setItem('abh_'+k,$(k).value));}catch(e){}
 }
 
-/* Load a specific pujan script dynamically */
+function buildSectionNav(){
+  const navInner=$('secNavInner');
+  navInner.innerHTML='';
+  const secs=$('content').querySelectorAll('section.sec');
+  if(!secs.length){$('secNav').classList.remove('show');return;}
+  secs.forEach(sec=>{
+    const a=document.createElement('a');
+    a.className='nav-pill';
+    a.href='#'+sec.id;
+    a.textContent=sec.dataset.nav||sec.querySelector('h2')?.textContent||'વિભાગ';
+    navInner.appendChild(a);
+  });
+  $('secNav').classList.add('show');
+}
+
 function openPujan(item){
   const show=()=>{
-    const p = window.PUJANS && window.PUJANS[item.id];
-    if (!p) {
-      alert('આ પૂજન ફાઈલમાં Syntax ભૂલ છે: ' + item.file + '\nBrowser Console (F12) માં લાઈન નંબર જુઓ.');
+    const p=window.PUJANS && window.PUJANS[item.id];
+    if(!p){
+      alert('પૂજન ફાઈલ લોડ કરવામાં ભૂલ આવી છે: '+item.file);
       return;
     }
     activePujan=p;
@@ -358,6 +479,7 @@ function openPujan(item){
     $('pujanSub').textContent=p.subtitle||'';
     $('barTitle').textContent=p.title;
     $('backBtn').classList.add('show');
+    $('setup').open=false; // હંમેશા બંધ (Collapsed) ખુલે
 
     const eg=$('extraGrid');
     eg.innerHTML='';
@@ -371,6 +493,7 @@ function openPujan(item){
     });
 
     $('content').innerHTML=p.buildContent(HELPERS);
+    buildSectionNav();
     $('homeView').style.display='none';
     $('pujanView').style.display='block';
     window.scrollTo(0,0);
@@ -392,7 +515,9 @@ function goHome(){
   $('pujanView').style.display='none';
   $('homeView').style.display='block';
   $('backBtn').classList.remove('show');
+  $('secNav').classList.remove('show');
   $('barTitle').textContent='પૂજન વિધિ સંગ્રહ';
+  window.scrollTo(0,0);
 }
 $('backBtn').onclick=goHome;
 
@@ -400,7 +525,7 @@ $('backBtn').onclick=goHome;
 (window.PUJAN_LIST||[]).forEach((item,idx)=>{
   const card=document.createElement('div');
   card.className='pujan-card';
-  card.innerHTML=`<h2>${idx+1}. ${item.title}</h2><p>${item.subtitle||''}</p>`;
+  card.innerHTML=`<div class="pujan-card-info"><span class="pujan-num">પૂજન ${idx+1}</span><h2>${item.title}</h2><p>${item.subtitle||''}</p></div><div class="pujan-go">→</div>`;
   card.onclick=()=>openPujan(item);
   $('pujanGrid').appendChild(card);
 });
