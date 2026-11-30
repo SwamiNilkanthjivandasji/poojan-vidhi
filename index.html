@@ -16,6 +16,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* ગુજરાતી અક્ષરો માટે Bhujmandir Hari; દેવનાગરી માટે જૂના ફોન્ટ જ રહે છે (unicode-range) */
+@font-face{font-family:'Bhujmandir Hari';src:url('fonts/BhujmandirHari.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0A80-0AFF}
+@font-face{font-family:'Bhujmandir Hari';src:url('fonts/BhujmandirHari-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0A80-0AFF}
 :root{
   --bg:#f4f2ee; --card:#ffffff; --ink:#2a1d1b; --muted:#6f5f5a;
   --vermilion:#c8321b; --maroon:#5a0f1c; --maroon-dark:#3f0912;
@@ -23,8 +26,8 @@
   --tint:#fbf3e6; --tint-ink:#7a3a0c; --line:#e7dccb;
   --mantra-bg:#fff4f1; --mantra-ink:#8c1d10;
   --fs:18px; --c1:#8a1c1c; --c2:#1f4f8a;
-  --guj:'Noto Sans Gujarati','Shruti','Nirmala UI',system-ui,sans-serif;
-  --dev:'Noto Serif Devanagari','Mangal','Nirmala UI','Kokila',serif;
+  --guj:'Bhujmandir Hari','Noto Sans Gujarati','Shruti','Nirmala UI',system-ui,sans-serif;
+  --dev:'Bhujmandir Hari','Noto Serif Devanagari','Mangal','Nirmala UI','Kokila',serif;
   --shadow:0 3px 12px rgba(90,15,28,.07);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -267,12 +270,12 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
 
         <h3>સ્થળ અને ઉત્સવ વિગતો</h3>
         <div class="grid" id="placeGrid">
-          <div class="f"><label for="i-desh">દેશ (પ્રદેશ)</label><input type="text" id="i-desh" placeholder="દા.ત. कच्छ"></div>
-          <div class="f"><label for="i-gram">ગ્રામ / નગર</label><input type="text" id="i-gram" value="ભુજ"></div>
-          <div class="f"><label for="i-jal">જળાશય</label><select id="i-jal"><option value="समुद्रस्य">समुद्रस्य</option><option value="नद्याः">नद्याः</option><option value="सरोवरस्य">सरोवरस्य</option></select></div>
-          <div class="f"><label for="i-jalname">જળાશયનું નામ (વૈકલ્પિક)</label><input type="text" id="i-jalname" placeholder="દા.ત. नर्मदा"></div>
+          <div class="f"><label for="i-desh">દેશ (પ્રદેશ)</label><input type="text" id="i-desh" value="कच्छ" placeholder="દા.ત. कच्छ"></div>
+          <div class="f"><label for="i-gram">ગ્રામ / નગર</label><input type="text" id="i-gram" value="भुज" placeholder="દા.ત. भुज"></div>
+          <div class="f"><label for="i-jal">જળાશય</label><select id="i-jal"><option value="समुद्रस्य">समुद्रस्य</option><option value="नद्याः">नद्याः</option><option value="सरोवरस्य" selected>सरोवरस्य</option></select></div>
+          <div class="f"><label for="i-jalname">જળાશયનું નામ (વૈકલ્પિક)</label><input type="text" id="i-jalname" value="हम्मीर" placeholder="દા.ત. नर्मदा"></div>
           <div class="f"><label for="i-tat">તટ (દિશા)</label><select id="i-tat"><option value="पूर्वतटे">पूर्वतटे</option><option value="पश्चिमतटे">पश्चिमतटे</option><option value="उत्तरतटे">उत्तरतटे</option><option value="दक्षिणतटे">दक्षिणतटे</option></select></div>
-          <div class="f"><label for="i-mgram">મંદિરનું ગ્રામ</label><input type="text" id="i-mgram" value="ભુજ"></div>
+          <div class="f"><label for="i-mgram">મંદિરનું ગ્રામ</label><input type="text" id="i-mgram" value="भुज" placeholder="દા.ત. भुज"></div>
         </div>
         <div class="grid" id="extraGrid" style="margin-top:10px"></div>
       </div>
@@ -508,6 +511,8 @@ function calc(){
   renderSankalp();
 }
 
+/* ગુજરાતી અક્ષરો આપમેળે દેવનાગરી (હિન્દી/સંસ્કૃત લિપિ) માં: સંકલ્પમાં બધું એક જ લિપિમાં */
+const dv=t=>(t||'').replace(/[\u0A81-\u0AFF]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x180));
 const V=t=>`<span class="dv${t?'':' blank'}">${t||'______'}</span>`;
 /* બધી પૂજન ફાઈલોમાં સંકલ્પની નક્કી લખેલી પંક્તિઓ (શુભયોગે… / સમુદ્રસ્ય) અહીં આપમેળે બદલાય છે */
 function sankalpPost(h,p){
@@ -522,7 +527,7 @@ function renderSankalp(){
   const paksha=v('i-paksha');
   const tithiWord=TITHI[+v('i-tithi')]||'';
   const vaarWord=VAAR[+v('i-vaar')]||'';
-  const gram=v('i-gram')||'ભુજ';
+  const gram=v('i-gram')||'भुज';
   $('setupPreview').textContent=`${month} ${paksha} · ${tithiWord} · ${vaarWord}વાસર · ${gram}`;
 
   if(!activePujan || !$('sankalp')) return;
@@ -541,7 +546,7 @@ function renderSankalp(){
     lagnaWord:RASHI[+v('i-lagna')]||'',
     sunRashi:RASHI[+v('i-srashi')]||'',
     moonRashi:RASHI[+v('i-crashi')]||'',
-    jal:((v('i-jalname')?v('i-jalname')+' ':'')+v('i-jal')),
+    jal:(v('i-jalname')?v('i-jalname')+(v('i-jal')==='सरोवरस्य'?'':' '):'')+v('i-jal'),
     desh:v('i-desh'),
     gram:v('i-gram'),
     tat:v('i-tat'),
@@ -551,8 +556,9 @@ function renderSankalp(){
     params[f.id]=v('extra-'+f.id);
     try{localStorage.setItem('pujan_'+activePujan.id+'_'+f.id, params[f.id]);}catch(e){}
   });
+  Object.keys(params).forEach(k=>{if(typeof params[k]==='string') params[k]=dv(params[k]);});
   $('sankalp').innerHTML=sankalpPost(activePujan.renderSankalp(params,V),params);
-  try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>localStorage.setItem('abh_'+k,$(k).value));}catch(e){}
+  try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>localStorage.setItem('pujan3_'+k,$(k).value));}catch(e){}
 }
 
 function buildSectionSheet(){
@@ -591,7 +597,7 @@ function openPujan(item){
     (p.extraFields||[]).forEach(f=>{
       const div=document.createElement('div');
       div.className='f';
-      const saved=localStorage.getItem('pujan_'+p.id+'_'+f.id)||'';
+      let saved='';try{saved=localStorage.getItem('pujan_'+p.id+'_'+f.id)||'';}catch(e){}
       div.innerHTML=`<label for="extra-${f.id}">${f.label}</label><input type="text" id="extra-${f.id}" placeholder="${f.placeholder||''}" value="${saved}">`;
       eg.appendChild(div);
       div.querySelector('input').addEventListener('input',renderSankalp);
@@ -678,7 +684,7 @@ $('geoBtn').onclick=geoDetect;
 $('recalc').onclick=calc;
 $('i-date').addEventListener('change',calc);$('i-time').addEventListener('change',calc);
 
-try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>{const s=localStorage.getItem('abh_'+k);if(s!==null)$(k).value=s;});
+try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>{const s=localStorage.getItem('pujan3_'+k);if(s!==null)$(k).value=s;});
     if($('i-mgram').value!==$('i-gram').value) mTouched=true;}catch(e){}
 
 (function init(){
