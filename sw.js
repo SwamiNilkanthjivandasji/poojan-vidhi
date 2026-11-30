@@ -1,6 +1,6 @@
 importScripts('./pujans/list.js');
 
-const APP_VERSION = 'pujan-v2.3.2';
+const APP_VERSION = 'pujan-v2.4.1';
 const CACHE_NAME = `pujan-cache-${APP_VERSION}`;
 
 const PUJAN_FILES = (self.PUJAN_LIST || []).map((item) => './' + item.file.replace(/^\.?\//, ''));
@@ -12,6 +12,8 @@ const CORE_ASSETS = [
   './pujans/list.js',
   './icon-192.png',
   './icon-512.png',
+  './fonts/BhujmandirHari.ttf',
+  './fonts/BhujmandirHari-Bold.ttf',
   ...PUJAN_FILES
 ];
 
