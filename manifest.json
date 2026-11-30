@@ -1,8 +1,8 @@
 {
   "name": "પૂજન વિધિ સંગ્રહ",
   "short_name": "પૂજન વિધિ",
-  "description": "ઓટો પંચાંગ અને સંકલ્પ સાથેની પૂજન વિધિ વેબ એપ",
-  "start_url": "./index.html?v=1.0.0",
+  "description": "ઓટો પંચાંગ અને સંકલ્પ સાથેની પૂજન વિધિ એપ",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f2ee",
@@ -10,15 +10,9 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icons/icon-512.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%235a0f1c'/%3E%3Ccircle cx='256' cy='256' r='205' fill='none' stroke='%23e8d6a6' stroke-width='10'/%3E%3Ctext x='256' y='285' font-size='170' text-anchor='middle' fill='%23ffd27a' font-family='serif'%3E%E0%A5%90%3C/text%3E%3Ctext x='256' y='385' font-size='54' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'%3E%E0%AA%AA%E0%AB%82%E0%AA%9C%E0%AA%A8%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
