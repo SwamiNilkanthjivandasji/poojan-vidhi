@@ -1,33 +1,21 @@
-const APP_VERSION = 'pujan-v1.1.6';
+importScripts('./pujans/list.js');
+
+const APP_VERSION = 'pujan-v2.0.0';
 const CACHE_NAME = `pujan-cache-${APP_VERSION}`;
+
+const PUJAN_FILES = (self.PUJAN_LIST || []).map((item) => './' + item.file.replace(/^\.?\//, ''));
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './pujans/list.js',
-  './pujans/abhishek.js',
-  './pujans/shikshapatri.js'
+  ...PUJAN_FILES
 ];
-
-async function getAllAssets() {
-  const set = new Set(CORE_ASSETS);
-  try {
-    const res = await fetch('./pujans/list.js', { cache: 'no-store' });
-    if (res && res.ok) {
-      const code = await res.text();
-      const matches = [...code.matchAll(/file\s*:\s*['"]([^'"]+)['"]/g)];
-      matches.forEach((m) => set.add('./' + m[1].replace(/^\.\//, '')));
-    }
-  } catch (e) {}
-  return [...set];
-}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    getAllAssets().then((assets) =>
-      caches.open(CACHE_NAME).then((cache) => cache.addAll(assets))
-    )
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
   self.skipWaiting();
 });
@@ -40,10 +28,7 @@ self.addEventListener('activate', (event) => {
           .filter((key) => key.startsWith('pujan-cache-') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    ).then(() => getAllAssets().then((assets) =>
-      caches.open(CACHE_NAME).then((cache) => cache.addAll(assets))
-    ))
-     .then(() => self.clients.claim())
+    ).then(() => self.clients.claim())
   );
 });
 
@@ -52,9 +37,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) {
-    event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
-    );
+    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
     return;
   }
 
