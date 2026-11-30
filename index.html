@@ -681,7 +681,7 @@ function getLL(){
 }
 const TAT_NAME={N:'उत्तरतटे',E:'पूर्वतटे',S:'दक्षिणतटे',W:'पश्चिमतटे'};
 const JAL_SEARCH_M=15000;            /* જળાશય શોધવાની ત્રિજ્યા */
-const LAKE_MIN_SPAN_M=2000;          /* આનાથી નાનું તળાવ 'મોટું' ગણાતું નથી */
+const LAKE_MIN_SPAN_M=600;           /* આનાથી નાનું તળાવ 'મોટું' ગણાતું નથી */
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 let lastErr='';
 let jalCands=[], placeAlts=[];
@@ -728,7 +728,7 @@ async function findWater(lat,lon){
   const qs=[
     H+`way${a}["natural"="coastline"];out tags geom;`,
     H+`way${a}["waterway"="river"]["name"];out tags geom;`,
-    H+`(way${a}["natural"="water"]["water"="lake"]["name"];way${a}["natural"="water"]["water"="reservoir"]["name"];relation${a}["natural"="water"]["water"="lake"]["name"];relation${a}["natural"="water"]["water"="reservoir"]["name"];);out tags geom;`
+    H+`(way${a}["natural"="water"]["name"];relation${a}["natural"="water"]["name"];);out tags geom;`
   ];
   const rs=await Promise.allSettled(qs.map(overpass));
   if(rs.every(x=>x.status==='rejected')) throw new Error(lastErr||'overpass');
@@ -736,6 +736,7 @@ async function findWater(lat,lon){
   const groups={}; /* નામ+પ્રકાર પ્રમાણે એકત્ર કરો */
   for(const e of j.elements||[]){
     const t=e.tags||{};
+    if(['river','canal','ditch','drain','stream','stream_pool'].includes(t.water)) continue;
     let kind=t.natural==='coastline'?'समुद्रस्य':(t.waterway==='river'?'नद्याः':'सरोवरस्य');
     const name=t['name:gu']||t['name:hi']||t['name:sa']||t.name||'';
     const lines=e.type==='way'?[e.geometry]:(e.members||[]).filter(m=>m.geometry).map(m=>m.geometry);
