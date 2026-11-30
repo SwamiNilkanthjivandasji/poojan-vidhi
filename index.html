@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>પૂજન વિધિ સંગ્રહ</title>
-<link rel="manifest" id="manifestLink" href="manifest.json">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
@@ -242,9 +243,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
         <div class="row"><button class="btn" id="recalc" type="button">પંચાંગ ગણો</button></div>
         <div class="calc-out" id="calcout"></div>
 
-        <h3>સ્થળ ઓટો (GPS)</h3>
-        <div class="row"><button class="btn" id="geoBtn" type="button">📍 મારું સ્થળ લો</button></div>
-        <div class="calc-out" id="geoout">સ્થળની પરવાનગી આપશો તો ગામ, દેશ અને નજીકના જળાશયની દિશા આપમેળે ભરાશે. લગ્નની ગણતરી પણ આ સ્થળ પરથી થશે.</div>
+        <h3>લગ્ન માટે સ્થળ (GPS)</h3>
+        <div class="row"><button class="btn" id="geoBtn" type="button">📍 લગ્ન માટે મારું સ્થળ લો</button></div>
+        <div class="calc-out" id="geoout">પરવાનગી આપશો તો લગ્નની ગણતરી તમારા સ્થળ પ્રમાણે થશે. ગામ, જળાશય અને તટ નીચે જાતે પસંદ કરવાનાં છે.</div>
 
         <h3>પંચાંગ વિગતો (જરૂર મુજબ સુધારો)</h3>
         <div class="grid">
@@ -301,57 +302,32 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
 <script>
 const $=id=>document.getElementById(id);
 
-/* Dynamic PNG Icons for Android WebAPK App Drawer Install */
-(function attachDynamicManifest(){
-  try{
-    const makeIcon=(size)=>{
-      const c=document.createElement('canvas'); c.width=c.height=size;
-      const ctx=c.getContext('2d');
-      ctx.fillStyle='#5a0f1c';
-      ctx.beginPath(); ctx.roundRect(0,0,size,size,size*0.22); ctx.fill();
-      ctx.strokeStyle='#e8d6a6'; ctx.lineWidth=size*0.025;
-      ctx.beginPath(); ctx.arc(size/2,size/2,size*0.41,0,Math.PI*2); ctx.stroke();
-      ctx.fillStyle='#ffd27a'; ctx.font=`bold ${size*0.34}px serif`;
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('ॐ',size/2,size*0.44);
-      ctx.fillStyle='#ffffff'; ctx.font=`bold ${size*0.12}px sans-serif`;
-      ctx.fillText('પૂજન વિધિ',size/2,size*0.72);
-      return c.toDataURL('image/png');
-    };
-    const manifest={
-      name:'પૂજન વિધિ સંગ્રહ',
-      short_name:'પૂજન વિધિ',
-      description:'ઓટો પંચાંગ અને સંકલ્પ સાથેની પૂજન વિધિ એપ',
-      start_url:location.href.split('#')[0],
-      scope:new URL('./',location.href).href,
-      display:'standalone',
-      background_color:'#f4f2ee',
-      theme_color:'#5a0f1c',
-      orientation:'portrait-primary',
-      icons:[
-        {src:makeIcon(192),sizes:'192x192',type:'image/png',purpose:'any maskable'},
-        {src:makeIcon(512),sizes:'512x512',type:'image/png',purpose:'any maskable'}
-      ]
-    };
-    const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
-    $('manifestLink').href=URL.createObjectURL(blob);
-  }catch(e){}
-})();
-
-/* Install prompt */
+/* Install prompt: ઇન્સ્ટોલ થઈ ગયું હોય તો બટન દેખાતું નથી */
 let deferredPrompt=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+function hideInstall(){$('installBtn').classList.remove('show');}
 window.addEventListener('beforeinstallprompt',(e)=>{
   e.preventDefault();
+  if(isStandalone()) return;
   deferredPrompt=e;
   $('installBtn').classList.add('show');
 });
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;hideInstall();try{localStorage.setItem('pujan_installed','1');}catch(e){}});
 $('installBtn').onclick=async()=>{
-  if(!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt=null;
-  $('installBtn').classList.remove('show');
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const r=await deferredPrompt.userChoice;
+    deferredPrompt=null;
+    if(r&&r.outcome==='accepted') hideInstall();
+  }else if(isIOS){
+    alert('iPhone/iPad માં: Safari ની નીચે Share (⬆️) દબાવો → “Add to Home Screen” પસંદ કરો.');
+  }
 };
+if(isStandalone()) hideInstall();
+else if(isIOS) $('installBtn').classList.add('show');
+/* Android Chrome: પહેલાં ઇન્સ્ટોલ કરેલું હોય તો (બ્રાઉઝર ટૅબમાં ખોલ્યું હોય ત્યારે) બટન ન બતાવો */
+try{ if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a=>{ if(a&&a.length) hideInstall(); }).catch(()=>{}); }catch(e){}
 
 /* Keep Screen Awake while reading Pujan */
 let wakeLock=null;
@@ -587,7 +563,7 @@ function buildSectionSheet(){
     a.className='sheet-item';
     a.href='#'+sec.id;
     a.innerHTML=`<span>${sec.querySelector('h2')?.textContent||sec.dataset.nav||'વિભાગ'}</span><span>→</span>`;
-    a.onclick=()=>closeSheet();
+    a.onclick=(ev)=>{ev.preventDefault();closeSheet();sec.scrollIntoView({behavior:'smooth'});};
     list.appendChild(a);
   });
 }
@@ -601,8 +577,9 @@ function openPujan(item){
     }
     activePujan=p;
     K=0;
+    try{ if(!(history.state&&history.state.view==='pujan')) history.pushState({view:'pujan',id:item.id},''); }catch(e){}
     $('pujanTitle').textContent=p.title;
-    $('pujanSub').textContent=p.subtitle||'';
+    $('pujanSub').textContent='';
     $('barTitle').textContent=p.title;
     $('backBtn').classList.add('show');
     $('bottomDock').classList.add('show');
@@ -648,18 +625,20 @@ function goHome(){
   $('barTitle').textContent='પૂજન વિધિ સંગ્રહ';
   window.scrollTo(0,0);
 }
-$('backBtn').onclick=goHome;
+$('backBtn').onclick=()=>{ if(history.state&&history.state.view==='pujan') history.back(); else goHome(); };
+window.addEventListener('popstate',()=>{ if(activePujan) goHome(); });
+try{history.replaceState({view:'home'},'');}catch(e){}
 
 /* Render & Filter home cards */
 function renderHomeList(filter=''){
   const grid=$('pujanGrid');
   grid.innerHTML='';
   const q=filter.trim().toLowerCase();
-  (window.PUJAN_LIST||[]).forEach((item,idx)=>{
-    if(q && !item.title.toLowerCase().includes(q) && !(item.subtitle||'').toLowerCase().includes(q)) return;
+  [...(window.PUJAN_LIST||[])].sort((a,b)=>a.title.localeCompare(b.title,'gu')).forEach((item,idx)=>{
+    if(q && !item.title.toLowerCase().includes(q)) return;
     const card=document.createElement('div');
     card.className='pujan-card';
-    card.innerHTML=`<div class="pujan-card-info"><span class="pujan-num">પૂજન ${idx+1}</span><h2>${item.title}</h2><p>${item.subtitle||''}</p></div><div class="pujan-go">→</div>`;
+    card.innerHTML=`<div class="pujan-card-info"><span class="pujan-num">પૂજન ${idx+1}</span><h2>${item.title}</h2></div><div class="pujan-go">→</div>`;
     card.onclick=()=>openPujan(item);
     grid.appendChild(card);
   });
@@ -679,148 +658,19 @@ function getLL(){
   try{const o=JSON.parse(localStorage.getItem('pujan_ll')||'null'); if(o&&isFinite(o.lat)&&isFinite(o.lon)) return {lat:o.lat,lon:o.lon,real:true};}catch(e){}
   return {lat:DEF_LAT,lon:DEF_LON,real:false};
 }
-const TAT_NAME={N:'उत्तरतटे',E:'पूर्वतटे',S:'दक्षिणतटे',W:'पश्चिमतटे'};
-const JAL_SEARCH_M=15000;            /* જળાશય શોધવાની ત્રિજ્યા */
-const LAKE_MIN_SPAN_M=600;           /* આનાથી નાનું તળાવ 'મોટું' ગણાતું નથી */
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-let lastErr='';
-let jalCands=[], placeAlts=[];
-
-function toXY(lat,lon,lat0,lon0){const k=111320;return [(lon-lon0)*k*Math.cos(lat0*R),(lat-lat0)*k];}
-/* પોલીલાઈન પરનો સૌથી નજીકનો બિંદુ (મીટર, ઉપયોગકર્તા મૂળ બિંદુ) */
-function nearestOnLine(pts,lat0,lon0){
-  let best=null;
-  for(let i=0;i<pts.length-1;i++){
-    const [ax,ay]=toXY(pts[i].lat,pts[i].lon,lat0,lon0),[bx,by]=toXY(pts[i+1].lat,pts[i+1].lon,lat0,lon0);
-    const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
-    let t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;
-    const x=ax+t*dx,y=ay+t*dy,d=Math.hypot(x,y);
-    if(!best||d<best.d) best={d,x,y};
-  }
-  return best;
-}
-/* જળાશયથી ઉપયોગકર્તા કઈ દિશામાં (તટ) – 4 દિશા */
-function tatDir(x,y){ /* x,y = જળ-બિંદુ (ઉપયોગકર્તા મૂળમાં); ઉપયોગકર્તા તેની સાપેક્ષ (-x,-y) */
-  const ux=-x,uy=-y;
-  return Math.abs(ux)>Math.abs(uy)?(ux>0?'E':'W'):(uy>0?'N':'S');
-}
-const DIR_GU={N:'ઉત્તર',E:'પૂર્વ',S:'દક્ષિણ',W:'પશ્ચિમ'};
-const KIND_GU={'समुद्रस्य':'સમુદ્ર','नद्याः':'નદી','सरोवरस्य':'તળાવ'};
-
-async function overpass(q){
-  const errs=[];
-  for(const u of OVERPASS){
-    const h=u.split('/')[2];
-    try{
-      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),30000);
-      const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
-      clearTimeout(to);
-      if(r.ok) return await r.json();
-      errs.push(h+' HTTP '+r.status);
-    }catch(e){errs.push(h+' '+(e.name==='AbortError'?'સમયસીમા પૂરી':e.message));}
-  }
-  lastErr=errs.join(' | ');
-  throw new Error(lastErr);
-}
-async function findWater(lat,lon){
-  const a=`(around:${JAL_SEARCH_M},${lat},${lon})`;
-  const H='[out:json][timeout:20];';
-  const qs=[
-    H+`way${a}["natural"="coastline"];out tags geom;`,
-    H+`way${a}["waterway"="river"]["name"];out tags geom;`,
-    H+`(way${a}["natural"="water"]["name"];relation${a}["natural"="water"]["name"];);out tags geom;`
-  ];
-  const rs=await Promise.allSettled(qs.map(overpass));
-  if(rs.every(x=>x.status==='rejected')) throw new Error(lastErr||'overpass');
-  const j={elements:rs.filter(x=>x.status==='fulfilled').flatMap(x=>x.value.elements||[])};
-  const groups={}; /* નામ+પ્રકાર પ્રમાણે એકત્ર કરો */
-  for(const e of j.elements||[]){
-    const t=e.tags||{};
-    if(['river','canal','ditch','drain','stream','stream_pool'].includes(t.water)) continue;
-    let kind=t.natural==='coastline'?'समुद्रस्य':(t.waterway==='river'?'नद्याः':'सरोवरस्य');
-    const name=t['name:gu']||t['name:hi']||t['name:sa']||t.name||'';
-    const lines=e.type==='way'?[e.geometry]:(e.members||[]).filter(m=>m.geometry).map(m=>m.geometry);
-    for(const pts of lines){
-      if(!pts||pts.length<2) continue;
-      const key=kind+'|'+(kind==='समुद्रस्य'?'':name);
-      const g=groups[key]||(groups[key]={kind,name:kind==='समुद्रस्य'?'':name,d:1e12,x:0,y:0,minLa:90,maxLa:-90,minLo:180,maxLo:-180});
-      for(const q of pts){g.minLa=Math.min(g.minLa,q.lat);g.maxLa=Math.max(g.maxLa,q.lat);g.minLo=Math.min(g.minLo,q.lon);g.maxLo=Math.max(g.maxLo,q.lon);}
-      const n=nearestOnLine(pts,lat,lon);
-      if(n&&n.d<g.d){g.d=n.d;g.x=n.x;g.y=n.y;}
-    }
-  }
-  const out=Object.values(groups).filter(g=>{
-    if(g.kind!=='सरोवरस्य') return true;
-    const span=Math.max((g.maxLa-g.minLa)*111320,(g.maxLo-g.minLo)*111320*Math.cos(lat*R));
-    return span>=LAKE_MIN_SPAN_M;
-  });
-  out.sort((a,b)=>a.d-b.d);
-  return out.map(g=>({kind:g.kind,name:g.name,dist:g.d,dir:tatDir(g.x,g.y)}));
-}
-async function reverseGeo(lat,lon){
-  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=gu&lat=${lat}&lon=${lon}`);
-  if(!r.ok) throw new Error('HTTP '+r.status);
-  return (await r.json()).address||{};
-}
-function applyJal(c){
-  if(!c) return;
-  $('i-jal').value=c.kind;
-  $('i-jalname').value=c.kind==='समुद्रस्य'?'':c.name;
-  $('i-tat').value=TAT_NAME[c.dir];
-  renderSankalp();
-}
 function showGeo(msg){$('geoout').innerHTML=msg;}
-function geoSummary(info){
-  let h=info.head||'';
-  if(info.cands&&info.cands.length){
-    h+=`<br>નજીકના જળાશય: `+info.cands.slice(0,4).map((c,i)=>`<a href="#" data-jal="${i}">${KIND_GU[c.kind]}${c.name?' '+c.name:''} – ${(c.dist/1000).toFixed(1)} કિમી, તમે તેના ${DIR_GU[c.dir]} તટે</a>`).join(' · ');
-    h+=`<br><small>પહેલું આપમેળે લીધું છે; બીજું લેવા તેના પર ટૅપ કરો.</small>`;
-  }else if(info.cands){
-    h+=`<br>${JAL_SEARCH_M/1000} કિમીમાં કોઈ મોટી નદી/તળાવ/સમુદ્ર મળ્યો નથી, જળાશય અને તટ જાતે પસંદ કરો.`;
-  }
-  if(placeAlts.length>1) h+=`<br>ગામ/નગર બીજું હોય તો ટૅપ કરો: `+placeAlts.map((n,i)=>`<a href="#" data-pl="${i}">${n}</a>`).join(' · ');
-  if(info.warn) h+=`<br><b>${info.warn}</b>`;
-  showGeo(h);
-  $('geoout').querySelectorAll('[data-pl]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const n=placeAlts[+a.dataset.pl];$('i-gram').value=n;if(!mTouched)$('i-mgram').value=n;renderSankalp();});
-  $('geoout').querySelectorAll('[data-jal]').forEach(a=>a.onclick=ev=>{ev.preventDefault();applyJal(jalCands[+a.dataset.jal]);});
-}
+/* GPS ફક્ત લગ્ન (ઉદય થતી રાશિ) ની ગણતરી માટે; ગામ, જળાશય, તટ યુઝર જાતે પસંદ કરે છે */
 async function geoDetect(){
-  if(!navigator.geolocation){showGeo('આ બ્રાઉઝરમાં સ્થળ સુવિધા નથી. સ્થળ જાતે ભરો.');return;}
+  if(!navigator.geolocation){showGeo('આ બ્રાઉઝરમાં સ્થળ સુવિધા નથી. લગ્ન ભુજ પ્રમાણે ગણાશે.');return;}
   showGeo('સ્થળ મેળવી રહ્યા છીએ…');
   let pos;
   try{
     pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:25000,maximumAge:0}));
-  }catch(e){showGeo('સ્થળની પરવાનગી મળી નથી અથવા સ્થળ મળ્યું નથી. સ્થળ જાતે ભરો.');return;}
+  }catch(e){showGeo('સ્થળની પરવાનગી મળી નથી અથવા સ્થળ મળ્યું નથી. લગ્ન ભુજ પ્રમાણે ગણાશે.');return;}
   const lat=pos.coords.latitude, lon=pos.coords.longitude, acc=Math.round(pos.coords.accuracy||0);
   try{localStorage.setItem('pujan_ll',JSON.stringify({lat,lon}));}catch(e){}
-  calc(); /* લગ્ન નવા સ્થળ પ્રમાણે */
-  let isForeign=false;
-  const info={head:`સ્થળ મળ્યું (${lat.toFixed(4)}, ${lon.toFixed(4)}), ચોકસાઈ ±${acc} મી.`};
-  if(acc>1000) info.warn=`સ્થળ ચોક્કસ નથી (±${(acc/1000).toFixed(1)} કિમી). ફોનમાં Location (GPS, ‘ચોક્કસ સ્થાન’) ચાલુ કરી ફરી બટન દબાવો, નહીંતર ગામ/જળાશય ખોટાં આવી શકે.`;
-  const [ad,wt]=await Promise.allSettled([reverseGeo(lat,lon),findWater(lat,lon)]);
-  if(ad.status==='fulfilled'){
-    const a=ad.value, foreign=a.country_code&&a.country_code.toLowerCase()!=='in';
-    const gram=(a.city||a.town||a.village||a.hamlet||a.suburb||a.municipality||'').replace(/\s*\((CT|OG|M\.?Cl?|સિટી|સીટી)\)\s*$/i,'');
-    const desh=foreign?(a.country||''):(a.state_district||a.county||a.state||'');
-    const guj=/[\u0A80-\u0AFF]/;
-    if(acc<=1500){
-      if(gram){$('i-gram').value=gram; if(!mTouched) $('i-mgram').value=gram;}
-      if(desh) $('i-desh').value=desh;
-    }else info.head+=' ચોકસાઈ ઓછી હોવાથી ગામ/પ્રદેશ ભર્યા નથી (જૂના રાખ્યા).';
-    if(gram&&!guj.test(gram)) info.head+=' (આ નામ ગુજરાતીમાં નકશામાં નથી, જાતે ગુજરાતીમાં લખજો.)';
-    info.head+=` ગામ/નગર: <b>${gram||'—'}</b>, દેશ/પ્રદેશ: <b>${desh||'—'}</b>${a.country?` (દેશ: ${a.country})`:''}.`;
-    isForeign=!!foreign;
-    const clean=x=>(x||'').replace(/\s*\((CT|OG|M\.?Cl?|સિટી|સીટી)\)\s*$/i,'');
-    placeAlts=[...new Set([a.city,a.town,a.village,a.hamlet,a.suburb,a.city_district,a.municipality,a.neighbourhood].map(clean).filter(Boolean))];
-  }else info.head+=` ગામ/દેશ મેળવી શકાયા નથી (${ad.reason&&ad.reason.message||'ઇન્ટરનેટ/સર્વર'}).`;
-  if(wt.status==='fulfilled'){jalCands=wt.value;
-    if(isForeign){ /* ભારત બહાર: સમુદ્ર પ્રથમ, બાકી નજીકનું */
-      const sea=jalCands.filter(c=>c.kind==='समुद्रस्य'), rest=jalCands.filter(c=>c.kind!=='समुद्रस्य');
-      jalCands=[...sea,...rest];
-    } info.cands=jalCands; if(jalCands.length) applyJal(jalCands[0]);}
-  else info.head+=` જળાશય શોધી શકાયું નથી (${lastErr||'ઇન્ટરનેટ/સર્વર'}), જાતે પસંદ કરો.`;
-  renderSankalp();
-  geoSummary(info);
+  calc();
+  showGeo(`સ્થળ મળ્યું (${lat.toFixed(4)}, ${lon.toFixed(4)}), ચોકસાઈ ±${acc} મી. લગ્ન આ સ્થળ પ્રમાણે ગણ્યું. ગામ, દેશ, જળાશય અને તટ નીચેના ખાનાંમાં જાતે પસંદ કરો.`);
 }
 $('geoBtn').onclick=geoDetect;
 
