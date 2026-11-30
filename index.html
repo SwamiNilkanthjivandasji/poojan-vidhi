@@ -237,7 +237,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
         <h3>તારીખ અને સમય પરથી ઓટો પંચાંગ</h3>
         <div class="grid">
           <div class="f"><label for="i-date">તારીખ</label><input type="date" id="i-date"></div>
-          <div class="f"><label for="i-time">સમય (IST)</label><input type="time" id="i-time" value="07:00"></div>
+          <div class="f"><label for="i-time">સમય (સ્થાનિક)</label><input type="time" id="i-time" value="07:00"></div>
         </div>
         <div class="row"><button class="btn" id="recalc" type="button">પંચાંગ ગણો</button></div>
         <div class="calc-out" id="calcout"></div>
@@ -483,7 +483,8 @@ function lunarMonth(jd){
   return {r:r0, adhik:r0===r1};
 }
 const pad2=n=>String(n).padStart(2,'0');
-function istStr(jd){const d=new Date(msOf(jd)+19800000);return `${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth()+1)} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;}
+let curTz=330; /* મિનિટ: ઉપકરણના સ્થાનિક સમય ઝોનનો UTC થી તફાવત */
+function istStr(jd){const d=new Date(msOf(jd)+curTz*60000);return `${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth()+1)} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;}
 
 const fill=(id,arr)=>{const el=$(id);arr.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.appendChild(o);});};
 fill('i-samvat',Object.keys(SAMVAT).map(y=>[y,y+' – '+SAMVAT[y]]));
@@ -503,7 +504,8 @@ function calc(){
   const ds=$('i-date').value, ts=$('i-time').value||'07:00';
   if(!ds) return;
   const [y,m,d]=ds.split('-').map(Number), [hh,mm]=ts.split(':').map(Number);
-  const ms=Date.UTC(y,m-1,d,hh,mm)-19800000;
+  curTz=-new Date(y,m-1,d,hh,mm).getTimezoneOffset();
+  const ms=Date.UTC(y,m-1,d,hh,mm)-curTz*60000;
   const jd=jdOf(ms);
   const tn=tithiNo(jd), nk=nakNo(jd);
   const sid=nm(sunLon(jd)-ayan(jd));
@@ -525,7 +527,7 @@ function calc(){
   $('i-crashi').value=rashiOf(moonLon(jd)-ayan(jd));
   $('i-lagna').value=lagnaRashi(jd,ll.lat,ll.lon);
   const tEnd=nextChange(tithiNo,jd), nEnd=nextChange(nakNo,jd);
-  $('calcout').innerHTML=`ગણતરી: તિથિ <b>${TITHI[tn===30?15:(tn<=15?tn-1:tn-16)]}</b> (સમાપ્તિ ≈ ${istStr(tEnd)} IST), નક્ષત્ર <b>${NAK[nk]}</b> (સમાપ્તિ ≈ ${istStr(nEnd)} IST)<br>યોગ <b>${YOGA[+$('i-yog').value]}</b>, કરણ <b>${KARAN[+$('i-karan').value]}</b>, લગ્ન <b>${RASHI[+$('i-lagna').value]}</b> (${ll.real?'તમારા સ્થળ પ્રમાણે':'ભુજ પ્રમાણે, સ્થળ લીધું નથી'}), સૂર્ય <b>${RASHI[+$('i-srashi').value]}</b>, ચંદ્ર <b>${RASHI[+$('i-crashi').value]}</b>${lm.adhik?'<br><b>અધિક માસ મળ્યો છે, ખાસ ચકાસો.</b>':''}`;
+  $('calcout').innerHTML=`ગણતરી: તિથિ <b>${TITHI[tn===30?15:(tn<=15?tn-1:tn-16)]}</b> (સમાપ્તિ ≈ ${istStr(tEnd)}), નક્ષત્ર <b>${NAK[nk]}</b> (સમાપ્તિ ≈ ${istStr(nEnd)})<br>યોગ <b>${YOGA[+$('i-yog').value]}</b>, કરણ <b>${KARAN[+$('i-karan').value]}</b>, લગ્ન <b>${RASHI[+$('i-lagna').value]}</b> (${ll.real?'તમારા સ્થળ પ્રમાણે':'ભુજ પ્રમાણે, સ્થળ લીધું નથી'}), સૂર્ય <b>${RASHI[+$('i-srashi').value]}</b>, ચંદ્ર <b>${RASHI[+$('i-crashi').value]}</b>${lm.adhik?'<br><b>અધિક માસ મળ્યો છે, ખાસ ચકાસો.</b>':''}`;
   renderSankalp();
 }
 
@@ -680,7 +682,8 @@ function getLL(){
 const TAT_NAME={N:'उत्तरतटे',E:'पूर्वतटे',S:'दक्षिणतटे',W:'पश्चिमतटे'};
 const JAL_SEARCH_M=15000;            /* જળાશય શોધવાની ત્રિજ્યા */
 const LAKE_MIN_SPAN_M=2000;          /* આનાથી નાનું તળાવ 'મોટું' ગણાતું નથી */
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+let lastErr='';
 let jalCands=[];
 
 function toXY(lat,lon,lat0,lon0){const k=111320;return [(lon-lon0)*k*Math.cos(lat0*R),(lat-lat0)*k];}
@@ -712,8 +715,9 @@ async function overpass(q){
       const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
       clearTimeout(to);
       if(r.ok) return await r.json();
-      err=new Error('HTTP '+r.status);
-    }catch(e){err=e;}
+      err=new Error(u.split('/')[2]+' HTTP '+r.status);
+    }catch(e){err=new Error(u.split('/')[2]+' '+(e.name==='AbortError'?'સમયસીમા પૂરી':e.message));}
+    lastErr=err.message;
   }
   throw err;
 }
@@ -774,24 +778,30 @@ async function geoDetect(){
   showGeo('સ્થળ મેળવી રહ્યા છીએ…');
   let pos;
   try{
-    pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:15000,maximumAge:600000}));
+    pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:25000,maximumAge:0}));
   }catch(e){showGeo('સ્થળની પરવાનગી મળી નથી અથવા સ્થળ મળ્યું નથી. સ્થળ જાતે ભરો.');return;}
-  const lat=pos.coords.latitude, lon=pos.coords.longitude;
+  const lat=pos.coords.latitude, lon=pos.coords.longitude, acc=Math.round(pos.coords.accuracy||0);
   try{localStorage.setItem('pujan_ll',JSON.stringify({lat,lon}));}catch(e){}
   calc(); /* લગ્ન નવા સ્થળ પ્રમાણે */
-  const info={head:`સ્થળ મળ્યું (${lat.toFixed(3)}, ${lon.toFixed(3)}).`};
+  let isForeign=false;
+  const info={head:`સ્થળ મળ્યું (${lat.toFixed(4)}, ${lon.toFixed(4)}), ચોકસાઈ ±${acc} મી.`};
+  if(acc>1000) info.warn=`સ્થળ ચોક્કસ નથી (±${(acc/1000).toFixed(1)} કિમી). ફોનમાં Location (GPS, ‘ચોક્કસ સ્થાન’) ચાલુ કરી ફરી બટન દબાવો, નહીંતર ગામ/જળાશય ખોટાં આવી શકે.`;
   const [ad,wt]=await Promise.allSettled([reverseGeo(lat,lon),findWater(lat,lon)]);
   if(ad.status==='fulfilled'){
     const a=ad.value, foreign=a.country_code&&a.country_code.toLowerCase()!=='in';
-    const gram=a.city||a.town||a.village||a.hamlet||a.suburb||a.municipality||'';
+    const gram=(a.city||a.town||a.village||a.hamlet||a.suburb||a.municipality||'').replace(/\s*\((CT|OG|M\.?Cl?)\)\s*$/i,'');
     const desh=foreign?(a.country||''):(a.state_district||a.county||a.state||'');
     if(gram){$('i-gram').value=gram; if(!mTouched) $('i-mgram').value=gram;}
     if(desh) $('i-desh').value=desh;
     info.head+=` ગામ/નગર: <b>${gram||'—'}</b>, દેશ/પ્રદેશ: <b>${desh||'—'}</b>${a.country?` (દેશ: ${a.country})`:''}.`;
-    if(foreign) info.warn='ભારતની બહારનું સ્થળ છે: સંકલ્પમાં “भारतवर्षे/जम्बुद्वीपे” વગેરે પંક્તિ નક્કી લખેલી છે, તે જાતે ચકાસજો.';
-  }else info.head+=' ગામ/દેશ મેળવી શકાયા નથી (ઇન્ટરનેટ/સર્વર).';
-  if(wt.status==='fulfilled'){jalCands=wt.value; info.cands=jalCands; if(jalCands.length) applyJal(jalCands[0]);}
-  else info.head+=' જળાશય શોધી શકાયું નથી (ઇન્ટરનેટ/સર્વર), જાતે પસંદ કરો.';
+    isForeign=!!foreign;
+  }else info.head+=` ગામ/દેશ મેળવી શકાયા નથી (${ad.reason&&ad.reason.message||'ઇન્ટરનેટ/સર્વર'}).`;
+  if(wt.status==='fulfilled'){jalCands=wt.value;
+    if(isForeign){ /* ભારત બહાર: સમુદ્ર પ્રથમ, બાકી નજીકનું */
+      const sea=jalCands.filter(c=>c.kind==='समुद्रस्य'), rest=jalCands.filter(c=>c.kind!=='समुद्रस्य');
+      jalCands=[...sea,...rest];
+    } info.cands=jalCands; if(jalCands.length) applyJal(jalCands[0]);}
+  else info.head+=` જળાશય શોધી શકાયું નથી (${lastErr||'ઇન્ટરનેટ/સર્વર'}), જાતે પસંદ કરો.`;
   renderSankalp();
   geoSummary(info);
 }
@@ -804,8 +814,9 @@ try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>{const 
     if($('i-mgram').value!==$('i-gram').value) mTouched=true;}catch(e){}
 
 (function init(){
-  const n=new Date(Date.now()+19800000);
-  $('i-date').value=`${n.getUTCFullYear()}-${pad2(n.getUTCMonth()+1)}-${pad2(n.getUTCDate())}`;
+  const n=new Date();
+  $('i-date').value=`${n.getFullYear()}-${pad2(n.getMonth()+1)}-${pad2(n.getDate())}`;
+  $('i-time').value=`${pad2(n.getHours())}:${pad2(n.getMinutes())}`; /* અત્યારનો સ્થાનિક સમય */
   calc();
   try{ if(navigator.permissions&&navigator.permissions.query) navigator.permissions.query({name:'geolocation'}).then(r=>{ if(r.state==='granted') geoDetect(); }); }catch(e){}
 
