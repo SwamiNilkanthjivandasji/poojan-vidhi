@@ -1,4 +1,4 @@
-const APP_VERSION = 'pujan-v1.1.1';
+const APP_VERSION = 'pujan-v1.1.2';
 const CACHE_NAME = `pujan-cache-${APP_VERSION}`;
 
 const CORE_ASSETS = [
