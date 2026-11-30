@@ -1,4 +1,4 @@
-window.PUJAN_LIST = [
+self.PUJAN_LIST = [
   {
     id: 'abhishek',
     title: 'અભિષેક પૂજન',
