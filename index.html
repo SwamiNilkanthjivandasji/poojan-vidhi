@@ -749,7 +749,7 @@ async function findWater(lat,lon){
   return out.map(g=>({kind:g.kind,name:g.name,dist:g.d,dir:tatDir(g.x,g.y)}));
 }
 async function reverseGeo(lat,lon){
-  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=gu,hi,en&lat=${lat}&lon=${lon}`);
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=gu&lat=${lat}&lon=${lon}`);
   if(!r.ok) throw new Error('HTTP '+r.status);
   return (await r.json()).address||{};
 }
@@ -791,8 +791,12 @@ async function geoDetect(){
     const a=ad.value, foreign=a.country_code&&a.country_code.toLowerCase()!=='in';
     const gram=(a.city||a.town||a.village||a.hamlet||a.suburb||a.municipality||'').replace(/\s*\((CT|OG|M\.?Cl?)\)\s*$/i,'');
     const desh=foreign?(a.country||''):(a.state_district||a.county||a.state||'');
-    if(gram){$('i-gram').value=gram; if(!mTouched) $('i-mgram').value=gram;}
-    if(desh) $('i-desh').value=desh;
+    const guj=/[\u0A80-\u0AFF]/;
+    if(acc<=1500){
+      if(gram){$('i-gram').value=gram; if(!mTouched) $('i-mgram').value=gram;}
+      if(desh) $('i-desh').value=desh;
+    }else info.head+=' ચોકસાઈ ઓછી હોવાથી ગામ/પ્રદેશ ભર્યા નથી (જૂના રાખ્યા).';
+    if(gram&&!guj.test(gram)) info.head+=' (આ નામ ગુજરાતીમાં નકશામાં નથી, જાતે ગુજરાતીમાં લખજો.)';
     info.head+=` ગામ/નગર: <b>${gram||'—'}</b>, દેશ/પ્રદેશ: <b>${desh||'—'}</b>${a.country?` (દેશ: ${a.country})`:''}.`;
     isForeign=!!foreign;
   }else info.head+=` ગામ/દેશ મેળવી શકાયા નથી (${ad.reason&&ad.reason.message||'ઇન્ટરનેટ/સર્વર'}).`;
