@@ -530,7 +530,7 @@ function renderSankalp(){
   const gram=v('i-gram')||'भुज';
   $('setupPreview').textContent=`${month} ${paksha} · ${tithiWord} · ${vaarWord}વાસર · ${gram}`;
 
-  if(!activePujan || !$('sankalp')) return;
+  if(!activePujan || !($('sankalp')||$('sankalp2'))) return;
   const params={
     samvat:v('i-samvat'),
     samvatWord:SAMVAT[v('i-samvat')]||'',
@@ -558,6 +558,7 @@ function renderSankalp(){
   });
   Object.keys(params).forEach(k=>{if(typeof params[k]==='string') params[k]=dv(params[k]);});
   $('sankalp').innerHTML=sankalpPost(activePujan.renderSankalp(params,V),params);
+  if(activePujan.renderSankalp2 && $('sankalp2')) $('sankalp2').innerHTML=sankalpPost(activePujan.renderSankalp2(params,V),params);
   try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>localStorage.setItem('pujan3_'+k,$(k).value));}catch(e){}
 }
 
