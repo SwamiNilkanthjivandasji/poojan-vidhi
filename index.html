@@ -684,7 +684,7 @@ const JAL_SEARCH_M=15000;            /* જળાશય શોધવાની �
 const LAKE_MIN_SPAN_M=2000;          /* આનાથી નાનું તળાવ 'મોટું' ગણાતું નથી */
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 let lastErr='';
-let jalCands=[];
+let jalCands=[], placeAlts=[];
 
 function toXY(lat,lon,lat0,lon0){const k=111320;return [(lon-lon0)*k*Math.cos(lat0*R),(lat-lat0)*k];}
 /* પોલીલાઈન પરનો સૌથી નજીકનો બિંદુ (મીટર, ઉપયોગકર્તા મૂળ બિંદુ) */
@@ -708,23 +708,31 @@ const DIR_GU={N:'ઉત્તર',E:'પૂર્વ',S:'દક્ષિણ',W:'
 const KIND_GU={'समुद्रस्य':'સમુદ્ર','नद्याः':'નદી','सरोवरस्य':'તળાવ'};
 
 async function overpass(q){
-  let err;
+  const errs=[];
   for(const u of OVERPASS){
+    const h=u.split('/')[2];
     try{
-      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),25000);
+      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),30000);
       const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
       clearTimeout(to);
       if(r.ok) return await r.json();
-      err=new Error(u.split('/')[2]+' HTTP '+r.status);
-    }catch(e){err=new Error(u.split('/')[2]+' '+(e.name==='AbortError'?'સમયસીમા પૂરી':e.message));}
-    lastErr=err.message;
+      errs.push(h+' HTTP '+r.status);
+    }catch(e){errs.push(h+' '+(e.name==='AbortError'?'સમયસીમા પૂરી':e.message));}
   }
-  throw err;
+  lastErr=errs.join(' | ');
+  throw new Error(lastErr);
 }
 async function findWater(lat,lon){
   const a=`(around:${JAL_SEARCH_M},${lat},${lon})`;
-  const q=`[out:json][timeout:25];(way${a}["natural"="coastline"];way${a}["waterway"="river"]["name"];way${a}["natural"="water"]["water"~"^(lake|reservoir)$"]["name"];relation${a}["natural"="water"]["water"~"^(lake|reservoir)$"]["name"];);out tags geom;`;
-  const j=await overpass(q);
+  const H='[out:json][timeout:20];';
+  const qs=[
+    H+`way${a}["natural"="coastline"];out tags geom;`,
+    H+`way${a}["waterway"="river"]["name"];out tags geom;`,
+    H+`(way${a}["natural"="water"]["water"="lake"]["name"];way${a}["natural"="water"]["water"="reservoir"]["name"];relation${a}["natural"="water"]["water"="lake"]["name"];relation${a}["natural"="water"]["water"="reservoir"]["name"];);out tags geom;`
+  ];
+  const rs=await Promise.allSettled(qs.map(overpass));
+  if(rs.every(x=>x.status==='rejected')) throw new Error(lastErr||'overpass');
+  const j={elements:rs.filter(x=>x.status==='fulfilled').flatMap(x=>x.value.elements||[])};
   const groups={}; /* નામ+પ્રકાર પ્રમાણે એકત્ર કરો */
   for(const e of j.elements||[]){
     const t=e.tags||{};
@@ -769,8 +777,10 @@ function geoSummary(info){
   }else if(info.cands){
     h+=`<br>${JAL_SEARCH_M/1000} કિમીમાં કોઈ મોટી નદી/તળાવ/સમુદ્ર મળ્યો નથી, જળાશય અને તટ જાતે પસંદ કરો.`;
   }
+  if(placeAlts.length>1) h+=`<br>ગામ/નગર બીજું હોય તો ટૅપ કરો: `+placeAlts.map((n,i)=>`<a href="#" data-pl="${i}">${n}</a>`).join(' · ');
   if(info.warn) h+=`<br><b>${info.warn}</b>`;
   showGeo(h);
+  $('geoout').querySelectorAll('[data-pl]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const n=placeAlts[+a.dataset.pl];$('i-gram').value=n;if(!mTouched)$('i-mgram').value=n;renderSankalp();});
   $('geoout').querySelectorAll('[data-jal]').forEach(a=>a.onclick=ev=>{ev.preventDefault();applyJal(jalCands[+a.dataset.jal]);});
 }
 async function geoDetect(){
@@ -789,7 +799,7 @@ async function geoDetect(){
   const [ad,wt]=await Promise.allSettled([reverseGeo(lat,lon),findWater(lat,lon)]);
   if(ad.status==='fulfilled'){
     const a=ad.value, foreign=a.country_code&&a.country_code.toLowerCase()!=='in';
-    const gram=(a.city||a.town||a.village||a.hamlet||a.suburb||a.municipality||'').replace(/\s*\((CT|OG|M\.?Cl?)\)\s*$/i,'');
+    const gram=(a.city||a.town||a.village||a.hamlet||a.suburb||a.municipality||'').replace(/\s*\((CT|OG|M\.?Cl?|સિટી|સીટી)\)\s*$/i,'');
     const desh=foreign?(a.country||''):(a.state_district||a.county||a.state||'');
     const guj=/[\u0A80-\u0AFF]/;
     if(acc<=1500){
@@ -799,6 +809,8 @@ async function geoDetect(){
     if(gram&&!guj.test(gram)) info.head+=' (આ નામ ગુજરાતીમાં નકશામાં નથી, જાતે ગુજરાતીમાં લખજો.)';
     info.head+=` ગામ/નગર: <b>${gram||'—'}</b>, દેશ/પ્રદેશ: <b>${desh||'—'}</b>${a.country?` (દેશ: ${a.country})`:''}.`;
     isForeign=!!foreign;
+    const clean=x=>(x||'').replace(/\s*\((CT|OG|M\.?Cl?|સિટી|સીટી)\)\s*$/i,'');
+    placeAlts=[...new Set([a.city,a.town,a.village,a.hamlet,a.suburb,a.city_district,a.municipality,a.neighbourhood].map(clean).filter(Boolean))];
   }else info.head+=` ગામ/દેશ મેળવી શકાયા નથી (${ad.reason&&ad.reason.message||'ઇન્ટરનેટ/સર્વર'}).`;
   if(wt.status==='fulfilled'){jalCands=wt.value;
     if(isForeign){ /* ભારત બહાર: સમુદ્ર પ્રથમ, બાકી નજીકનું */
