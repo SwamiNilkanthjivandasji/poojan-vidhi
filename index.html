@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5a0f1c">
+<title>પૂજન વિધિ સંગ્રહ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ee; --card:#ffffff; --ink:#2a1d1b; --muted:#6f5f5a;
+  --vermilion:#c8321b; --maroon:#5a0f1c; --gold:#a97c1f; --gold-soft:#e8d6a6;
+  --tint:#fbf3e6; --tint-ink:#7a3a0c; --line:#e7dccb;
+  --mantra-bg:#fff4f1; --mantra-ink:#8c1d10;
+  --fs:18px; --c1:#8a1c1c; --c2:#1f4f8a;
+  --guj:'Noto Sans Gujarati','Shruti','Nirmala UI',system-ui,sans-serif;
+  --dev:'Noto Serif Devanagari','Mangal','Nirmala UI','Kokila',serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--guj);font-size:var(--fs);line-height:1.75;padding-bottom:env(safe-area-inset-bottom,0)}
+
+.bar{position:sticky;top:0;z-index:20;background:var(--maroon);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px}
+.bar-row{max-width:860px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
+.bar-left{display:flex;align-items:center;gap:8px}
+.bar-title{font-weight:600;font-size:16px;letter-spacing:.2px}
+.tools{display:flex;gap:6px}
+.tools button,.back-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);min-width:38px;height:34px;border-radius:8px;font:600 14px var(--guj);cursor:pointer;padding:0 10px}
+.back-btn{display:none}
+.back-btn.show{display:inline-flex;align-items:center}
+
+.sync-banner{display:none;background:#1f5c38;color:#fff;font-size:.78em;text-align:center;padding:6px 12px}
+.sync-banner.show{display:block}
+
+main{max-width:860px;margin:auto;padding:16px 12px 90px}
+
+/* Home list */
+.home-head{text-align:center;margin:8px 0 18px}
+.home-head .inv{color:var(--vermilion);font-weight:600;font-size:.82em;margin:0}
+.home-head h1{margin:4px 0;font-size:1.7em;color:var(--maroon)}
+.pujan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pujan-card{background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:18px 16px;text-align:center;cursor:pointer;box-shadow:0 2px 5px rgba(60,30,20,.06)}
+.pujan-card:active{transform:scale(.99)}
+.pujan-card h2{margin:0 0 4px;font-size:1.15em;color:var(--maroon)}
+.pujan-card p{margin:0;font-size:.78em;color:var(--muted)}
+
+/* Pujan view */
+.hero{position:relative;text-align:center;padding:64px 20px 26px;margin:6px 0 20px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero svg path{fill:var(--card);stroke:var(--gold);stroke-width:2.2;vector-effect:non-scaling-stroke}
+.hero>*{position:relative}
+.hero .inv{color:var(--vermilion);font-weight:600;font-size:.82em;margin:0}
+.hero h1{margin:6px 0 4px;font-size:2.15em;line-height:1.2;color:var(--maroon);font-weight:700}
+.hero .sub{color:var(--muted);font-size:.8em;margin:0}
+
+details.setup{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+details.setup>summary{cursor:pointer;padding:13px 14px;font-weight:600;color:var(--maroon);list-style:none;display:flex;flex-direction:column;align-items:center;text-align:center}
+details.setup>summary::-webkit-details-marker{display:none}
+details.setup>summary small{font-weight:400;color:var(--muted);font-size:.72em}
+.setup-body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.setup-body h3{font-size:.85em;text-align:center;margin:16px 0 8px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.f{display:flex;flex-direction:column;gap:3px}
+.f label{font-size:.72em;color:var(--muted);font-weight:600}
+.f input,.f select{font:inherit;font-size:.8em;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+.f.chk{flex-direction:row;align-items:center;gap:8px;min-height:40px}
+.f.chk input{min-height:0;width:20px;height:20px}
+.note{font-size:.75em;color:var(--tint-ink);background:var(--tint);border-radius:8px;padding:8px 10px;margin:10px 0 0}
+.calc-out{font-size:.75em;color:var(--muted);margin-top:8px;text-align:center}
+.btn{font:600 .8em var(--guj);background:var(--vermilion);color:#fff;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--maroon);border:1px solid var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 18px 20px;margin-bottom:20px;box-shadow:0 1px 2px rgba(60,30,20,.05)}
+section.sec>h2{margin:0 0 18px;font-size:1.22em;color:var(--maroon);font-weight:700;text-align:center;line-height:1.4}
+section.sec>h2::after{content:"";display:block;width:56px;height:3px;border-radius:3px;background:var(--gold);margin:10px auto 0}
+.jay{text-align:center;font-weight:700;margin:14px 0;line-height:1.7}
+.guide{background:var(--tint);color:var(--tint-ink);border:1px solid #f0dfc0;border-radius:10px;padding:9px 14px;margin:12px 0;font-size:.88em;text-align:center}
+.sk{font-family:var(--dev);text-align:center;font-size:1.02em;line-height:2;margin:8px 0;overflow-wrap:anywhere}
+.sk.left{text-align:left}
+.mantra{font-family:var(--dev);text-align:center;background:var(--mantra-bg);color:var(--mantra-ink);font-weight:600;border:1px solid #f3d5cd;border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
+.ref{display:inline-block;font:500 .7em var(--guj);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.step{padding:20px 0 6px;margin:0;border-top:1px solid var(--line)}
+section.sec>h2+.step{border-top:0;padding-top:0}
+.st-head{display:flex;justify-content:center;margin:2px 0 12px}
+.st-title{display:inline-block;font-family:var(--dev);font-weight:600;font-size:1.05em;line-height:1.6;margin:0;text-align:center;color:var(--maroon);background:var(--tint);border:1px solid var(--gold);border-radius:999px;padding:5px 26px;outline:1px solid var(--gold-soft);outline-offset:3px}
+.pad{margin:18px 0}
+.pad h3{margin:0 0 6px;text-align:center;color:var(--maroon);font-size:1em}
+.pad p{margin:0;text-align:center;line-height:1.95}
+.ver{text-align:center;line-height:2}
+.stz{margin-bottom:14px}
+.al{display:block}
+.g0{color:var(--c1)}
+.g1{color:var(--c2)}
+table.tb{width:100%;border-collapse:collapse;font-size:.85em;margin:8px 0}
+.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:center;vertical-align:top}
+.tb th{background:var(--tint);color:var(--maroon)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px}
+.two div{font-family:var(--dev);font-size:.85em;line-height:1.9;text-align:center}
+.two h4{font-family:var(--guj);color:var(--maroon);margin:12px 0 4px;font-size:1em;text-align:center}
+.dv{color:var(--vermilion);font-weight:700;border-bottom:1.5px dotted var(--vermilion);padding:0 2px;white-space:nowrap}
+.dv.blank{color:var(--muted);border-bottom-style:solid}
+.sank{font-family:var(--dev);text-align:justify;text-justify:inter-word;line-height:2.25;font-size:1em;padding:12px;border:1px dashed var(--gold);border-radius:8px;background:var(--bg)}
+@media (max-width:560px){
+  :root{--fs:17px}
+  .hero{padding-top:56px}
+  .hero h1{font-size:1.9em}
+  .sank{text-align:left;line-height:2.1}
+}
+@media print{
+  .bar,details.setup,.row,.sync-banner,#homeView{display:none!important}
+  body{background:#fff;color:#000;font-size:14px}
+  section.sec{border:0;padding:0;break-inside:auto}
+  .step{break-inside:avoid}
+  .hero svg{display:none}.hero{padding:0}
+}
+</style>
+</head>
+<body>
+
+<div class="sync-banner" id="syncBanner">નવું અપડેટ ઉપલબ્ધ છે — એપ ઓટોમેટિક અપડેટ થઈ રહી છે...</div>
+
+<header class="bar">
+  <div class="bar-row">
+    <div class="bar-left">
+      <button class="back-btn" id="backBtn" type="button">← યાદી</button>
+      <div class="bar-title" id="barTitle">પૂજન વિધિ સંગ્રહ</div>
+    </div>
+    <div class="tools">
+      <button id="fm" aria-label="અક્ષર નાના કરો">A−</button>
+      <button id="fp" aria-label="અક્ષર મોટા કરો">A+</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- હોમ સ્ક્રીન: પૂજન યાદી -->
+  <div id="homeView">
+    <div class="home-head">
+      <p class="inv">॥ શ્રીસ્વામિનારાયણો વિજયતેતરામ્ ॥</p>
+      <h1>પૂજન વિધિ સંગ્રહ</h1>
+    </div>
+    <div class="pujan-grid" id="pujanGrid"></div>
+  </div>
+
+  <!-- પૂજન વિધિ સ્ક્રીન -->
+  <div id="pujanView" style="display:none">
+    <div class="hero">
+      <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true"><path d="M3 197 V92 C3 70 38 70 58 52 C80 33 112 28 160 4 C208 28 240 33 262 52 C282 70 317 70 317 92 V197 Z"/></svg>
+      <p class="inv">॥ શ્રીસ્વામિનારાયણો વિજયતેતરામ્ ॥</p>
+      <h1 id="pujanTitle"></h1>
+      <p class="sub" id="pujanSub"></p>
+    </div>
+
+    <details class="setup" id="setup" open>
+      <summary><span>સંકલ્પની વિગતો ભરો</span><small>ખોલો / બંધ કરો</small></summary>
+      <div class="setup-body">
+        <h3>પંચાંગ (તારીખ-સમય પરથી ગણતરી)</h3>
+        <div class="grid">
+          <div class="f"><label for="i-date">તારીખ</label><input type="date" id="i-date"></div>
+          <div class="f"><label for="i-time">સમય (IST)</label><input type="time" id="i-time" value="07:00"></div>
+        </div>
+        <div class="row"><button class="btn" id="recalc" type="button">પંચાંગ ગણો</button></div>
+        <div class="calc-out" id="calcout"></div>
+
+        <h3>પંચાંગ (સુધારી શકાય)</h3>
+        <div class="grid">
+          <div class="f"><label for="i-samvat">વિક્રમ સંવત</label><select id="i-samvat"></select></div>
+          <div class="f"><label for="i-ayan">અયન</label><select id="i-ayan"><option value="उत्तरायणे">उत्तरायणे</option><option value="दक्षिणायने">दक्षिणायने</option></select></div>
+          <div class="f"><label for="i-month">ગુજરાતી માસ</label><select id="i-month"></select></div>
+          <div class="f chk"><input type="checkbox" id="i-adhik"><label for="i-adhik" style="font-size:.8em;color:var(--ink)">અધિક માસ</label></div>
+          <div class="f"><label for="i-paksha">પક્ષ</label><select id="i-paksha"><option value="शुक्ल">शुक्ल</option><option value="कृष्ण">कृष्ण</option></select></div>
+          <div class="f"><label for="i-tithi">તિથિ</label><select id="i-tithi"></select></div>
+          <div class="f"><label for="i-vaar">વાર</label><select id="i-vaar"></select></div>
+          <div class="f"><label for="i-nak">નક્ષત્ર</label><select id="i-nak"></select></div>
+        </div>
+
+        <h3>સ્થળ અને વિગતો</h3>
+        <div class="grid" id="placeGrid">
+          <div class="f"><label for="i-desh">દેશ (પ્રદેશ)</label><input type="text" id="i-desh" placeholder="મંદિર પાસેથી પુષ્ટિ કરો"></div>
+          <div class="f"><label for="i-gram">ગ્રામ</label><input type="text" id="i-gram" value="ભુજ"></div>
+          <div class="f"><label for="i-tat">સમુદ્રસ્ય</label><select id="i-tat"><option value="पूर्वतटे">पूर्वतटे</option><option value="पश्चिमतटे">पश्चिमतटे</option><option value="उत्तरतटे">उत्तरतटे</option><option value="दक्षिणतटे">दक्षिणतटे</option></select></div>
+          <div class="f"><label for="i-mgram">મંદિરનું ગ્રામ</label><input type="text" id="i-mgram" value="ભુજ"></div>
+        </div>
+        <div class="grid" id="extraGrid" style="margin-top:10px"></div>
+      </div>
+    </details>
+
+    <div id="content"></div>
+  </div>
+</main>
+
+<script src="pujans/list.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+
+/* HTML Helpers passed to pujan files */
+let K=0;
+const G2=h=>`<span class="al g${K++%2}">${h}</span>`;
+const ALT=h=>G2(h);
+const ALA=a=>a.map(G2).join('');
+const J=a=>`<div class="jay">${ALA(a)}</div>`;
+const G=t=>`<div class="guide">${t}</div>`;
+const S=(a,ref,cls,n)=>{
+  const b=a.slice(); if(ref) b[b.length-1]+=` <span class="ref">${ref}</span>`;
+  const g=n||b.length, out=[];
+  for(let i=0;i<b.length;i+=g) out.push(b.slice(i,i+g).join('<br>'));
+  return `<div class="sk ${cls||''}">${out.map(G2).join('')}</div>`;
+};
+const M=t=>`<div class="mantra">${t}</div>`;
+const STEP=(title,inner)=>`<div class="step"><div class="st-head"><h3 class="st-title">${title}</h3></div>${inner}</div>`;
+const SEC=(id,nav,title,inner)=>`<section class="sec" id="${id}" data-nav="${nav}"><h2>${title}</h2>${inner}</section>`;
+const PAD=(title,verses)=>`<div class="pad"><h3>${title}</h3>${verses.map(v=>Array.isArray(v)?`<p>${ALT(v[0]+'<br>'+v[1])}</p>`:`<p>${ALT(v)}</p>`).join('')}</div>`;
+const HELPERS={J,G,S,M,STEP,SEC,PAD,ALT};
+
+/* Font size */
+let fs=18;
+try{fs=parseInt(localStorage.getItem('abh_fs'))||18;}catch(e){}
+function setFs(v){fs=Math.max(14,Math.min(28,v));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('abh_fs',fs);}catch(e){}}
+setFs(fs);
+$('fm').onclick=()=>setFs(fs-1);$('fp').onclick=()=>setFs(fs+1);
+
+/* Panchang Engine */
+const MONTHS=['वैशाख','ज्येष्ठ','आषाढ','श्रावण','भाद्रपद','आश्विन','कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन','चैत्र'];
+const MONTH_UI=['कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन','चैत्र','वैशाख','ज्येष्ठ','आषाढ','श्रावण','भाद्रपद','आश्विन'];
+const SAMVAT={2080:'अशीतितमे',2081:'एकाशीतितमे',2082:'द्व्यशीतितमे',2083:'त्र्यशीतितमे',2084:'चतुरशीतितमे',2085:'पञ्चाशीतितमे',2086:'षडशीतितमे',2087:'सप्ताशीतितमे',2088:'अष्टाशीतितमे',2089:'नवाशीतितमे',2090:'नवतितमे',2091:'एकनवतितमे'};
+const TITHI=['प्रतिपदायां','द्वितीयायां','तृतीयायां','चतुर्थ्यां','पञ्चम्यां','षष्ठ्यां','सप्तम्यां','अष्टम्यां','नवम्यां','दशम्यां','एकादश्यां','द्वादश्यां','त्रयोदश्यां','चतुर्दश्यां','पूर्णिमायां','अमावास्यायां'];
+const VAAR=['रवि','इन्दु','भौम','सौम्य','बृहस्पति','शुक्र','शनि'];
+const NAK=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशीर्ष','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वाफाल्गुनी','उत्तराफाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढा','उत्तराषाढा','श्रवण','धनिष्ठा','शतभिषा','पूर्वाभाद्रपदा','उत्तराभाद्रपदा','रेवती'];
+
+const R=Math.PI/180, nm=x=>((x%360)+360)%360, sn=d=>Math.sin(d*R);
+const jdOf=ms=>ms/86400000+2440587.5;
+const msOf=jd=>(jd-2440587.5)*86400000;
+const dTsec=jd=>69.2+0.4*((2000+(jd-2451545)/365.25)-2024);
+const toTT=jd=>jd+dTsec(jd)/86400;
+function sunLon(ut){
+  const jd=toTT(ut), T=(jd-2451545)/36525;
+  const L0=280.46646+36000.76983*T, M=357.52911+35999.05029*T;
+  const C=(1.914602-0.004817*T)*sn(M)+0.019993*sn(2*M)+0.000289*sn(3*M);
+  const om=125.04-1934.136*T;
+  const pert=0.00134*Math.cos((153.23+22518.7541*T)*R)+0.00154*Math.cos((216.57+45037.5082*T)*R)+0.00200*Math.cos((312.69+32964.3577*T)*R)
+            +0.00179*sn(350.74+445267.1142*T-0.00144*T*T)+0.00178*sn(231.19+20.2*T);
+  return nm(L0+C+pert-0.00569-0.00478*sn(om));
+}
+const MT=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]];
+function moonLon(ut){
+  const jd=toTT(ut), T=(jd-2451545)/36525, T2=T*T;
+  const Lp=218.3164477+481267.88123421*T-0.0015786*T2, D=297.8501921+445267.1114034*T-0.0018819*T2,
+        M=357.5291092+35999.0502909*T-0.0001536*T2, Mp=134.9633964+477198.8675055*T+0.0087414*T2, F=93.2720950+483202.0175233*T-0.0036539*T2;
+  const E=1-0.002516*T-0.0000074*T*T;
+  let s=0;
+  for(const [d,m,mp,f,c] of MT){ s+=c*1e-6*(Math.abs(m)===1?E:Math.abs(m)===2?E*E:1)*sn(d*D+m*M+mp*Mp+f*F); }
+  s+=0.003958*sn(119.75+131.849*T)+0.001962*sn(Lp-F)+0.000318*sn(53.09+479264.290*T);
+  const om=125.04-1934.136*T;
+  return nm(Lp+s-0.00478*sn(om));
+}
+const ayan=jd=>23.85306+1.396971*((jd-2451545)/36525);
+const elong=jd=>nm(moonLon(jd)-sunLon(jd));
+const tithiNo=jd=>Math.floor(elong(jd)/12)+1;
+const nakNo=jd=>Math.floor(nm(moonLon(jd)-ayan(jd))/(360/27));
+function nextChange(fn,jd){
+  const v=fn(jd); let a=jd,b=jd;
+  for(let i=0;i<120;i++){b=a+0.02; if(fn(b)!==v) break; a=b;}
+  for(let i=0;i<24;i++){const m=(a+b)/2; if(fn(m)===v) a=m; else b=m;}
+  return b;
+}
+function newMoon(jd0){
+  let t=jd0;
+  for(let i=0;i<10;i++){let e=elong(t); if(e>180)e-=360; t-=e/12.19;}
+  return t;
+}
+function lunarMonth(jd){
+  let t0=newMoon(jd-elong(jd)/12.19);
+  if(t0>jd) t0=newMoon(t0-29.5);
+  let t1=newMoon(t0+29.53);
+  while(t1<=jd){ t0=t1; t1=newMoon(t0+29.53); }
+  const r0=Math.floor(nm(sunLon(t0)-ayan(t0))/30), r1=Math.floor(nm(sunLon(t1)-ayan(t1))/30);
+  return {r:r0, adhik:r0===r1};
+}
+const pad2=n=>String(n).padStart(2,'0');
+function istStr(jd){const d=new Date(msOf(jd)+19800000);return `${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth()+1)} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;}
+
+const fill=(id,arr)=>{const el=$(id);arr.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.appendChild(o);});};
+fill('i-samvat',Object.keys(SAMVAT).map(y=>[y,y+' – '+SAMVAT[y]]));
+fill('i-month',MONTH_UI.map(m=>[m,m]));
+fill('i-tithi',TITHI.map((t,i)=>[i,(i+1)+' – '+t]));
+fill('i-vaar',VAAR.map((v,i)=>[i,v+'वासरे']));
+fill('i-nak',NAK.map((n,i)=>[i,(i+1)+' – '+n]));
+
+let activePujan=null;
+
+function calc(){
+  const ds=$('i-date').value, ts=$('i-time').value||'07:00';
+  if(!ds) return;
+  const [y,m,d]=ds.split('-').map(Number), [hh,mm]=ts.split(':').map(Number);
+  const ms=Date.UTC(y,m-1,d,hh,mm)-19800000;
+  const jd=jdOf(ms);
+  const tn=tithiNo(jd), nk=nakNo(jd);
+  const sid=nm(sunLon(jd)-ayan(jd));
+  const lm=lunarMonth(jd);
+  const ordKartik=(lm.r-6+12)%12;
+  const sv=y+((m>=10&&ordKartik<=3)?57:56);
+  $('i-samvat').value=SAMVAT[sv]?sv:2083;
+  $('i-ayan').value=(sid>=270||sid<90)?'उत्तरायणे':'दक्षिणायने';
+  $('i-month').value=MONTHS[lm.r];
+  $('i-adhik').checked=lm.adhik;
+  $('i-paksha').value=tn<=15?'शुक्ल':'कृष्ण';
+  $('i-tithi').value=tn===30?15:(tn<=15?tn-1:tn-16);
+  $('i-vaar').value=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  $('i-nak').value=nk;
+  const tEnd=nextChange(tithiNo,jd), nEnd=nextChange(nakNo,jd);
+  $('calcout').innerHTML=`ગણતરી: તિથિ <b>${TITHI[tn===30?15:(tn<=15?tn-1:tn-16)]}</b> (સમાપ્તિ ≈ ${istStr(tEnd)} IST), નક્ષત્ર <b>${NAK[nk]}</b> (સમાપ્તિ ≈ ${istStr(nEnd)} IST)${lm.adhik?'<br><b>અધિક માસ મળ્યો છે, ખાસ ચકાસો.</b>':''}`;
+  renderSankalp();
+}
+
+const V=t=>`<span class="dv${t?'':' blank'}">${t||'______'}</span>`;
+function renderSankalp(){
+  if(!activePujan || !$('sankalp')) return;
+  const v=id=>$(id)?$(id).value.trim():'';
+  const params={
+    samvat:v('i-samvat'),
+    samvatWord:SAMVAT[v('i-samvat')]||'',
+    ayan:v('i-ayan'),
+    month:v('i-month'),
+    adhik:$('i-adhik').checked?'अधिक ':'',
+    paksha:v('i-paksha'),
+    tithiWord:TITHI[+v('i-tithi')]||'',
+    vaarWord:VAAR[+v('i-vaar')]||'',
+    nakWord:NAK[+v('i-nak')]||'',
+    desh:v('i-desh'),
+    gram:v('i-gram'),
+    tat:v('i-tat'),
+    mgram:v('i-mgram')
+  };
+  (activePujan.extraFields||[]).forEach(f=>{
+    params[f.id]=v('extra-'+f.id);
+    try{localStorage.setItem('pujan_'+activePujan.id+'_'+f.id, params[f.id]);}catch(e){}
+  });
+  $('sankalp').innerHTML=activePujan.renderSankalp(params,V);
+  try{['i-desh','i-gram','i-mgram','i-tat'].forEach(k=>localStorage.setItem('abh_'+k,$(k).value));}catch(e){}
+}
+
+/* Load a specific pujan script dynamically */
+function openPujan(item){
+  const show=()=>{
+    const p=window.PUJANS[item.id];
+    activePujan=p;
+    K=0;
+    $('pujanTitle').textContent=p.title;
+    $('pujanSub').textContent=p.subtitle||'';
+    $('barTitle').textContent=p.title;
+    $('backBtn').classList.add('show');
+
+    const eg=$('extraGrid');
+    eg.innerHTML='';
+    (p.extraFields||[]).forEach(f=>{
+      const div=document.createElement('div');
+      div.className='f';
+      const saved=localStorage.getItem('pujan_'+p.id+'_'+f.id)||'';
+      div.innerHTML=`<label for="extra-${f.id}">${f.label}</label><input type="text" id="extra-${f.id}" placeholder="${f.placeholder||''}" value="${saved}">`;
+      eg.appendChild(div);
+      div.querySelector('input').addEventListener('input',renderSankalp);
+    });
+
+    $('content').innerHTML=p.buildContent(HELPERS);
+    $('homeView').style.display='none';
+    $('pujanView').style.display='block';
+    window.scrollTo(0,0);
+    renderSankalp();
+  };
+
+  if(window.PUJANS && window.PUJANS[item.id]){
+    show();
+  }else{
+    const sc=document.createElement('script');
+    sc.src=item.file;
+    sc.onload=show;
+    document.body.appendChild(sc);
+  }
+}
+
+function goHome(){
+  activePujan=null;
+  $('pujanView').style.display='none';
+  $('homeView').style.display='block';
+  $('backBtn').classList.remove('show');
+  $('barTitle').textContent='પૂજન વિધિ સંગ્રહ';
+}
+$('backBtn').onclick=goHome;
+
+/* Render home cards from pujans/list.js */
+(window.PUJAN_LIST||[]).forEach((item,idx)=>{
+  const card=document.createElement('div');
+  card.className='pujan-card';
+  card.innerHTML=`<h2>${idx+1}. ${item.title}</h2><p>${item.subtitle||''}</p>`;
+  card.onclick=()=>openPujan(item);
+  $('pujanGrid').appendChild(card);
+});
+
+let mTouched=false;
+$('i-mgram').addEventListener('input',()=>{mTouched=true;});
+$('i-gram').addEventListener('input',()=>{ if(!mTouched) $('i-mgram').value=$('i-gram').value; });
+['i-samvat','i-ayan','i-month','i-adhik','i-paksha','i-tithi','i-vaar','i-nak','i-desh','i-gram','i-tat','i-mgram'].forEach(id=>{
+  $(id).addEventListener('input',renderSankalp);$(id).addEventListener('change',renderSankalp);
+});
+$('recalc').onclick=calc;
+$('i-date').addEventListener('change',calc);$('i-time').addEventListener('change',calc);
+
+try{['i-desh','i-gram','i-mgram','i-tat'].forEach(k=>{const s=localStorage.getItem('abh_'+k);if(s!==null)$(k).value=s;});
+    if($('i-mgram').value!==$('i-gram').value) mTouched=true;}catch(e){}
+
+(function init(){
+  const n=new Date(Date.now()+19800000);
+  $('i-date').value=`${n.getUTCFullYear()}-${pad2(n.getUTCMonth()+1)}-${pad2(n.getUTCDate())}`;
+  calc();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              $('syncBanner').classList.add('show');
+              setTimeout(() => window.location.reload(), 900);
+            }
+          });
+        });
+      }).catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
