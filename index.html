@@ -347,7 +347,11 @@ function renderSankalp(){
 /* Load a specific pujan script dynamically */
 function openPujan(item){
   const show=()=>{
-    const p=window.PUJANS[item.id];
+    const p = window.PUJANS && window.PUJANS[item.id];
+    if (!p) {
+      alert('આ પૂજન ફાઈલમાં Syntax ભૂલ છે: ' + item.file + '\nBrowser Console (F12) માં લાઈન નંબર જુઓ.');
+      return;
+    }
     activePujan=p;
     K=0;
     $('pujanTitle').textContent=p.title;
