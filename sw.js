@@ -1,6 +1,6 @@
 importScripts('./pujans/list.js');
 
-const APP_VERSION = 'pujan-v2.18.1';
+const APP_VERSION = 'pujan-v2.19.0';
 const CACHE_NAME = `pujan-cache-${APP_VERSION}`;
 
 const PUJAN_FILES = (self.PUJAN_LIST || []).map((item) => './' + item.file.replace(/^\.?\//, ''));
@@ -22,7 +22,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS.map(asset => new Request(asset, { cache: 'reload' }))))
   );
   self.skipWaiting();
 });

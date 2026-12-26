@@ -92,7 +92,7 @@ window.PUJANS['shikshapatri'] = {
       ),
       SEC('s-aarti','આરતી','૫. શિક્ષાપત્રી આરતી',
         G('(હવે, શાસ્ત્રસ્વરૂપ પરમાત્માની આરતી ઉતારજો)')+
-        `<div class="ver" data-reading-label="आरती">`+aartiStanzas.map(v=>`<div class="stz">${ALT(v)}</div>`).join('')+`</div>`+
+        `<div class="ver">`+aartiStanzas.map(v=>`<div class="stz">${ALT(v)}</div>`).join('')+`</div>`+
         S(['देवाभिवन्दनम् आत्माभिवन्दनं लोकाभिवन्दनम् आरार्तिकं समर्पयामि ।'])+
         S(['यानि कानि च पापानि जन्मान्तरकृतानि च ।','तानि सर्वाणि नश्यन्तु प्रदक्षिणा पदे पदे ॥'])
       ),
