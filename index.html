@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="gu-Deva">
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#5a0f1c">
+<meta name="theme-color" content="#6b242a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -283,6 +283,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   .step{break-inside:avoid}
 }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 
@@ -310,7 +311,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   <div id="homeView">
     <div class="home-banner">
       <div class="hero-top">
-        <img src="icon-192.png" alt="" class="home-emblem">
+        <img src="icon-512.png" alt="" width="512" height="512" class="home-emblem">
         <div class="hero-text">
           <p class="inv">॥ श्रीस्वामिनारायणो विजयतेतराम् ॥</p>
           <h1>पूजन विधि संग्रह</h1>
@@ -318,9 +319,13 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
         </div>
       </div>
       <div class="panchang-strip" id="homePanchang">पंचांग लोड थई रह्युं छे...</div>
+    </div>
+
+    <div class="catalog-head">
+      <div class="list-head"><h2>पूजननी यादी</h2><span class="list-count" id="pujanCount" role="status"></span></div>
       <div class="search-wrap">
         <span class="search-ico" aria-hidden="true">🔍</span>
-        <input type="search" class="search-input" id="searchPujan" placeholder="पूजन शोधो... (अभिषेक, महापूजा, गणेश)">
+        <input type="search" class="search-input" id="searchPujan" aria-label="पूजन शोधो" placeholder="पूजन शोधो…">
         <button type="button" class="search-clear" id="searchClear" aria-label="शोध साफ करो">✕</button>
       </div>
     </div>
@@ -441,6 +446,8 @@ const devNum=n=>String(n).replace(/\d/g,d=>String.fromCharCode(0x0966+Number(d))
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
   $('themeBtn').textContent=t==='dark'?'☀️':'🌙';
+  $('themeBtn').setAttribute('aria-pressed', t==='dark');
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#2a1c1d':'#6b242a';
   try{localStorage.setItem('pujan_theme',t);}catch(e){}
 }
 (function(){
@@ -894,15 +901,21 @@ function renderHomeList(filter=''){
     items=items.filter(x=>x.devTitle.toLowerCase().includes(q)||x.id.toLowerCase().includes(q));
   }
 
+  $('pujanCount').textContent=devNum(items.length)+' पूजन';
+
   if(!items.length){
-    grid.innerHTML=`<div class="empty-msg">“${dv(rawQ)}” माटे कोई पूजन मळ्युं नथी.</div>`;
+    const empty=document.createElement('div');
+    empty.className='empty-msg';
+    empty.textContent=`“${dv(rawQ)}” माटे कोई पूजन मळ्युं नथी.`;
+    grid.appendChild(empty);
     return;
   }
 
   items.forEach(item=>{
-    const row=document.createElement('div');
+    const row=document.createElement('button');
+    row.type='button';
     row.className='pujan-row';
-    row.innerHTML=`<div class="pujan-row-left"><span class="pujan-row-title">${item.devTitle}</span></div><span class="pujan-go">→</span>`;
+    row.innerHTML=`<span class="pujan-row-left"><span class="pujan-row-title">${item.devTitle}</span></span><span class="pujan-go" aria-hidden="true">→</span>`;
     row.onclick=()=>openPujan(item);
     grid.appendChild(row);
   });
