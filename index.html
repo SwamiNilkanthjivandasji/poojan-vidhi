@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#6b242a">
+<meta name="theme-color" content="#193e35">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -311,26 +311,42 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   <div id="homeView">
     <div class="home-banner">
       <div class="hero-top">
-        <img src="icon-512.png" alt="" width="512" height="512" class="home-emblem">
+        <div class="hero-arches" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         <div class="hero-text">
           <p class="inv">॥ श्रीस्वामिनारायणो विजयतेतराम् ॥</p>
           <h1>पूजन विधि संग्रह</h1>
           <p>श्री स्वामिनारायण मन्दिर, भुज-कच्छ</p>
         </div>
       </div>
-      <div class="panchang-strip" id="homePanchang">पंचांग लोड थई रह्युं छे...</div>
+      <aside class="panchang-strip" aria-labelledby="panchangTitle">
+        <h2 id="panchangTitle">आजनुं पंचांग</h2>
+        <dl class="panchang-values">
+          <div><dt>विक्रम संवत</dt><dd id="homeSamvat">—</dd></div>
+          <div><dt>मास अने तिथि</dt><dd id="homeTithi">—</dd></div>
+          <div><dt>वार</dt><dd id="homeVaar">—</dd></div>
+        </dl>
+      </aside>
     </div>
 
     <div class="catalog-head">
       <div class="list-head"><h2>पूजननी यादी</h2><span class="list-count" id="pujanCount" role="status"></span></div>
       <div class="search-wrap">
-        <span class="search-ico" aria-hidden="true">🔍</span>
+        <span class="search-ico" aria-hidden="true"></span>
         <input type="search" class="search-input" id="searchPujan" aria-label="पूजन शोधो" placeholder="पूजन शोधो…">
         <button type="button" class="search-clear" id="searchClear" aria-label="शोध साफ करो">✕</button>
       </div>
     </div>
 
-    <div class="pujan-list-card" id="pujanGrid"></div>
+    <div class="catalog-layout">
+      <nav class="catalog-filters" id="pujanFilters" aria-label="पूजनना प्रकार">
+        <button type="button" data-category="all" aria-pressed="true">बधी विधिओ</button>
+        <button type="button" data-category="dedicated" aria-pressed="false">देव पूजन</button>
+        <button type="button" data-category="mahapuja" aria-pressed="false">महापूजा</button>
+        <button type="button" data-category="granth" aria-pressed="false">ग्रंथ पूजन</button>
+        <button type="button" data-category="other" aria-pressed="false">अन्य विधिओ</button>
+      </nav>
+      <div class="pujan-list-card" id="pujanGrid"></div>
+    </div>
   </div>
 
   <!-- पूजन विधि स्क्रीन -->
@@ -447,7 +463,7 @@ function applyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
   $('themeBtn').textContent=t==='dark'?'☀️':'🌙';
   $('themeBtn').setAttribute('aria-pressed', t==='dark');
-  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#2a1c1d':'#6b242a';
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#202923':'#193e35';
   try{localStorage.setItem('pujan_theme',t);}catch(e){}
 }
 (function(){
@@ -679,9 +695,9 @@ function renderSankalp(){
   const gram=dv(v('i-gram')||'भुज');
   const samvat=v('i-samvat');
   $('setupPreview').textContent=`${month} ${paksha} · ${tithiWord} · ${vaarWord}वासर · ${gram}`;
-  if($('homePanchang')){
-    $('homePanchang').textContent=`आजनुं पंचांग: संवत् ${devNum(samvat)} · ${month} ${paksha} ${tithiWord} · ${vaarWord}वासर`;
-  }
+  $('homeSamvat').textContent=devNum(samvat);
+  $('homeTithi').textContent=`${month} ${paksha} ${tithiWord}`;
+  $('homeVaar').textContent=`${vaarWord}वासर`;
 
   if(!activePujan || !($('sankalp')||$('sankalp2'))) return;
   const params={
@@ -885,7 +901,27 @@ window.addEventListener('scroll',()=>{
   });
 },{passive:true});
 
-/* Render & Filter home list (आलरेडी सोर्ट करेली यादी, नंबर वगर) */
+const pujanCategories={
+  abhishek:'other', bor:'other', 'sthapan-uttar':'other',
+  ganesh:'dedicated', hanuman:'dedicated', shiv:'dedicated',
+  'mahapuja-anushtup':'mahapuja', 'mahapuja-shardul':'mahapuja',
+  shikshapatri:'granth', vachanamrut:'granth'
+};
+const pujanFilters=$('pujanFilters');
+let activeCategory='all';
+const catalogItems=[...(window.PUJAN_LIST||[])]
+  .map(item=>({...item,devTitle:dv(item.title),category:pujanCategories[item.id]||'other'}))
+  .sort((a,b)=>a.devTitle.localeCompare(b.devTitle,'hi'));
+
+pujanFilters.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-category]');
+  if(!button)return;
+  activeCategory=button.dataset.category;
+  for(const filter of pujanFilters.querySelectorAll('button')) {
+    filter.setAttribute('aria-pressed',String(filter===button));
+  }
+  renderHomeList($('searchPujan').value);
+});
 function renderHomeList(filter=''){
   const grid=$('pujanGrid');
   grid.innerHTML='';
@@ -893,13 +929,10 @@ function renderHomeList(filter=''){
   const q=dv(rawQ).toLowerCase();
   $('searchClear').classList.toggle('show',rawQ.length>0);
 
-  let items=[...(window.PUJAN_LIST||[])]
-    .map(x=>({...x,devTitle:dv(x.title)}))
-    .sort((a,b)=>a.devTitle.localeCompare(b.devTitle,'hi'));
-
-  if(q){
-    items=items.filter(x=>x.devTitle.toLowerCase().includes(q)||x.id.toLowerCase().includes(q));
-  }
+  const items=catalogItems.filter(item=>
+    (activeCategory==='all'||item.category===activeCategory) &&
+    (item.devTitle.toLowerCase().includes(q)||item.id.toLowerCase().includes(q))
+  );
 
   $('pujanCount').textContent=devNum(items.length)+' पूजन';
 
@@ -915,7 +948,7 @@ function renderHomeList(filter=''){
     const row=document.createElement('button');
     row.type='button';
     row.className='pujan-row';
-    row.innerHTML=`<span class="pujan-row-left"><span class="pujan-row-title">${item.devTitle}</span></span><span class="pujan-go" aria-hidden="true">→</span>`;
+    row.innerHTML=`<span class="pujan-row-left"><span class="pujan-row-title">${item.devTitle}</span></span><span class="pujan-go" aria-hidden="true"></span>`;
     row.onclick=()=>openPujan(item);
     grid.appendChild(row);
   });
