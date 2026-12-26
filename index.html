@@ -364,40 +364,35 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   .search-clear { min-width:32px; min-height:32px }
   .pujan-list-card {
     display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0;
-    position:relative; isolation:isolate; padding:37px 12px 12px;
+    position:relative; padding:0 12px 12px;
     border:1px solid var(--gold-soft); border-radius:15px;
     background:var(--surface); box-shadow:inset 0 4px 14px #35201926; overflow:hidden
   }
-  .pujan-list-card:has(.shelf-lamp)::before {
-    content:""; position:absolute; z-index:-1; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse min(50vw,540px) 325px at center 8px,
-      #fff3c9e8 0%,#ffd88687 34%,#e0a35232 70%,transparent 100%)
-  }
-  [data-theme="dark"] .pujan-list-card:has(.shelf-lamp)::before {
-    background:radial-gradient(ellipse min(50vw,540px) 325px at center 8px,
-      #f4b36580 0%,#d788394d 40%,#a75f261f 75%,transparent 100%)
-  }
-  .pujan-list-card:not(:has(.shelf-lamp)) { padding-top:0 }
   .shelf-lamp {
-    position:absolute; top:7px; left:50%; z-index:3; width:34px; height:30px;
-    transform:translateX(-50%); pointer-events:none
-  }
-  .shelf-lamp::before {
-    content:""; position:absolute; inset:0 2px auto; height:15px; z-index:1;
-    border-radius:45% 45% 24% 24%;
-    background:linear-gradient(100deg,#683b22,#cc965c 38%,#a06a3d 68%,#694020);
-    box-shadow:0 2px 0 #674121
+    position:absolute; top:8px; left:50%; z-index:3; width:24px; height:15px;
+    transform:translateX(-50%); pointer-events:none;
+    border-radius:5px 5px 3px 3px;
+    background:linear-gradient(105deg,#4e352b,#ae835a 44%,#654832 75%,#443028);
+    box-shadow:0 2px 4px #2c1a2659
   }
   .shelf-lamp::after {
-    content:""; position:absolute; top:11px; left:50%; width:17px; height:13px;
-    transform:translateX(-50%); border-radius:20% 20% 50% 50%;
-    background:#fff2c8; box-shadow:0 0 8px 3px #ffe3a2,0 8px 23px 5px #ffd179b3
+    content:""; position:absolute; inset:auto 3px -2px; height:5px; border-radius:50%;
+    background:#fff2c6; box-shadow:0 0 7px 2px #ffdb83,0 5px 11px 1px #ffbe5d
   }
   .shelf-slot {
     --cover:#634063; --cover-dark:#3d243f; --foil:#f6d49d;
-    display:flex; justify-content:center; align-items:stretch; position:relative;
-    padding:19px clamp(8px,2.3vw,32px) 13px;
-    background:linear-gradient(180deg,#85532910,transparent 45%,#85532914)
+    display:flex; justify-content:center; align-items:stretch; position:relative; isolation:isolate;
+    padding:34px clamp(8px,2.3vw,32px) 13px;
+    background:radial-gradient(ellipse 57% 85% at center 18px,#ffdc8d8c,transparent 100%),
+      linear-gradient(180deg,#85532913,transparent 60%,#8553291b)
+  }
+  .shelf-slot::before {
+    content:""; position:absolute; z-index:1; pointer-events:none; top:21px; left:4%; width:92%; height:110px;
+    background:conic-gradient(from 145deg at 50% -7px,transparent 0deg,#ffe2a356 15deg,#ffe5a96e 35deg,#ffe2a356 55deg,transparent 70deg);
+    mask-image:linear-gradient(#000 0%,#000c 40%,transparent 100%)
+  }
+  [data-theme="dark"] .shelf-slot {
+    background:radial-gradient(ellipse 64% 80% at center 18px,#e7a85350,transparent 100%)
   }
   .shelf-slot[data-cover="1"] { --cover:#87442c; --cover-dark:#59251b }
   .shelf-slot[data-cover="2"] { --cover:#245548; --cover-dark:#14372f }
@@ -409,6 +404,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
     box-shadow:0 3px 5px #46252533
   }
   .shelf-slot:last-child::after { width:500% }
+  .shelf-slot .pujan-row:focus-visible { z-index:2 }
   .pujan-row,.pujan-row:last-child {
     position:relative; isolation:isolate; display:grid; grid-template-rows:auto 1fr;
     justify-content:stretch; align-content:start; gap:8px; width:100%; max-width:225px;
@@ -485,7 +481,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
     .search-wrap { flex:auto; max-width:none }
     .pujan-list-card { grid-template-columns:repeat(2,minmax(0,1fr)); padding-inline:8px }
     .hero-top { min-height:173px; padding-block:20px }
-    .shelf-slot { padding-inline:7px; padding-top:13px }
+    .shelf-slot { padding-inline:7px; padding-top:32px }
     .pujan-row,.pujan-row:last-child { max-width:190px; padding:7px 6px 11px 11px }
   }
   @media(max-width:380px) {
@@ -1148,11 +1144,6 @@ function renderHomeList(filter=''){
     return;
   }
 
-  const lamp=document.createElement('span');
-  lamp.className='shelf-lamp';
-  lamp.setAttribute('aria-hidden','true');
-  grid.appendChild(lamp);
-
   items.forEach(item=>{
     const row=document.createElement('button');
     row.type='button';
@@ -1174,7 +1165,10 @@ function renderHomeList(filter=''){
     const slot=document.createElement('div');
     slot.className='shelf-slot';
     slot.dataset.cover=catalogItems.indexOf(item)%5;
-    slot.appendChild(row);
+    const lamp=document.createElement('span');
+    lamp.className='shelf-lamp';
+    lamp.setAttribute('aria-hidden','true');
+    slot.append(lamp,row);
     grid.appendChild(slot);
   });
 }
