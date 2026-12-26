@@ -193,18 +193,27 @@ details.setup:not([open]) .setup-toggle::after{content:" ▼"}
 section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
 section.sec>h2{margin:0 0 14px;font-size:1.15em;color:var(--maroon);font-weight:700;text-align:center;line-height:1.4}
 section.sec>h2::after{content:"";display:block;width:48px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));margin:8px auto 0}
-.jay{text-align:center;font-weight:700;margin:12px 0;line-height:1.75}
-.guide{background:var(--tint);color:var(--tint-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.95em;text-align:center}
+.jay{text-align:center;font-weight:700;margin:12px 0;line-height:1.75;background:#fff9e6;color:#824d00;
+  border:1px solid #ecd078;border-radius:12px;padding:9px 12px}
+.jay .g0,.jay .g1{color:inherit}
+[data-theme="dark"] .jay{background:#291f0e;color:#f5ce7a;border-color:#5c451c}
+.guide{background:#ecf7f4;color:#0e5a4c;border:1px solid #b5dfd5;border-left:4px solid #167c68;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.95em;text-align:center;font-weight:500}
+[data-theme="dark"] .guide{background:#132b26;color:#8be3cf;border-color:#245248;border-left-color:#3cb89d}
 .sk{font-family:var(--dev-serif);text-align:center;font-size:1.02em;line-height:2.05;margin:8px 0;overflow-wrap:anywhere}
 .sk.left{text-align:left;padding:0 4px}
-.mantra{font-family:var(--dev-serif);text-align:center;background:var(--mantra-bg);color:var(--mantra-ink);font-weight:600;
-  border:1px solid var(--gold-soft);border-left:4px solid var(--vermilion);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
-.ref{display:inline-block;font:500 .68em var(--dev);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.mantra{font-family:var(--dev-serif);text-align:center;background:#fff2e6;color:#a62b0c;font-weight:600;
+  border:1px solid #f4cbb0;border-left:4px solid #d94814;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
+[data-theme="dark"] .mantra{background:#2e1912;color:#ffb38a;border-color:#593122;border-left-color:#ef644d}
+.iti-badge{display:inline-block;background:#f4eef9;color:#5b2178;border:1px solid #d8bfe8;border-radius:999px;
+  padding:3px 14px;margin-top:6px;font-weight:600;font-size:.93em}
+[data-theme="dark"] .iti-badge{background:#281933;color:#dfb3f7;border-color:#523466}
+.ref{display:inline-block;font:500 .68em var(--dev);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
 .step{padding:16px 0 6px;margin:0;border-top:1px solid var(--line)}
 section.sec>h2+.step{border-top:0;padding-top:0}
 .st-head{display:flex;justify-content:center;margin:2px 0 12px}
 .st-title{display:inline-block;font-family:var(--dev-serif);font-weight:600;font-size:1em;line-height:1.5;margin:0;text-align:center;
-  color:var(--maroon);background:linear-gradient(180deg,var(--card),var(--tint));border:1px solid var(--gold);border-radius:999px;padding:5px 18px;max-width:100%;box-shadow:0 2px 6px rgba(169,124,31,.08)}
+  color:#fff8ea;background:linear-gradient(135deg,#6a121d,#8c1d10);border:1.5px solid var(--gold-bright);border-radius:999px;padding:5px 18px;max-width:100%;box-shadow:0 3px 10px rgba(106,18,29,.18)}
+[data-theme="dark"] .st-title{color:#ffe6b3;background:linear-gradient(135deg,#4b141c,#6e1c24);border-color:var(--gold)}
 .pad{margin:16px 0}
 .pad h3{margin:0 0 6px;text-align:center;color:var(--maroon);font-size:1em}
 .pad p{margin:0;text-align:center;line-height:1.95}
@@ -767,6 +776,12 @@ function decorateContent(){
       const tds=tr.querySelectorAll('td');
       tds.forEach((td,i)=>{ if(ths[i]) td.setAttribute('data-label',ths[i]); });
     });
+  });
+  /* ॥ इति ... ॥ पंक्तिने अलग रंग (Plum/Purple) मां हाईलाईट करवी */
+  $('content').querySelectorAll('.mantra,.sk,.pad p').forEach(el=>{
+    if(el.innerHTML.includes('॥ इति')){
+      el.innerHTML=el.innerHTML.replace(/(॥\s*इति[^<]*॥)/g,'<span class="iti-badge">$1</span>');
+    }
   });
   /* संकल्प बॉक्समां 'कोपी करो' बटन उमेरवुं */
   const s1=$('sankalp');
