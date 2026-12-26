@@ -123,7 +123,7 @@ main{max-width:760px;margin:auto;padding:12px 12px 24px}
 .empty-msg{text-align:center;color:var(--muted);padding:28px 16px;font-size:15px}
 
 /* Pujan Header Card */
-.pujan-header{background:linear-gradient(145deg,var(--card) 0%,var(--tint) 100%);border:1px solid var(--gold-soft);border-top:4px solid var(--gold);border-radius:20px;
+.pujan-header{background:linear-gradient(145deg,var(--card) 0%,var(--tint) 100%);border:1.5px solid var(--gold-soft);border-radius:20px;
   padding:18px 16px 16px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow)}
 .pujan-header .inv{color:var(--vermilion);font-weight:700;font-size:13.5px;margin:0}
 .pujan-header h1{margin:5px 0 3px;font-size:1.55em;line-height:1.25;color:var(--maroon);font-weight:700}
@@ -197,19 +197,20 @@ details.setup:not([open]) .setup-toggle::after{content:" ▼"}
 
 /* Vidhi Sections */
 section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
-section.sec>h2{margin:0 0 14px;font-size:1.15em;color:var(--maroon);font-weight:700;text-align:center;line-height:1.4}
-section.sec>h2::after{content:"";display:block;width:48px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));margin:8px auto 0}
+section.sec>h2{margin:0 0 14px;font-size:1.15em;color:var(--maroon);font-weight:700;text-align:center;line-height:1.4;
+  background:linear-gradient(135deg,#fdf1df,#f8e3c5);border:1.5px solid #e0be85;border-radius:14px;padding:10px 14px;box-shadow:0 2px 8px rgba(169,124,31,.10)}
+[data-theme="dark"] section.sec>h2{background:linear-gradient(135deg,#351b1e,#281316);color:#ffdca8;border-color:#6b4c28}
 .jay{text-align:center;font-weight:700;margin:12px 0;line-height:1.75;background:#fff9e6;color:#824d00;
-  border:1px solid #ecd078;border-radius:12px;padding:9px 12px}
+  border:1.5px solid #ecd078;border-radius:12px;padding:9px 12px}
 .jay .g0,.jay .g1{color:inherit}
 [data-theme="dark"] .jay{background:#291f0e;color:#f5ce7a;border-color:#5c451c}
-.guide{background:#ecf7f4;color:#0e5a4c;border:1px solid #b5dfd5;border-left:4px solid #167c68;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.95em;text-align:center;font-weight:500}
-[data-theme="dark"] .guide{background:#132b26;color:#8be3cf;border-color:#245248;border-left-color:#3cb89d}
+.guide{background:#ecf7f4;color:#0e5a4c;border:1.5px solid #9bd4c7;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.95em;text-align:center;font-weight:500}
+[data-theme="dark"] .guide{background:#132b26;color:#8be3cf;border-color:#2b6659}
 .sk{font-family:var(--dev-serif);text-align:center;font-size:1.02em;line-height:2.05;margin:8px 0;overflow-wrap:anywhere}
 .sk.left{text-align:left;padding:0 4px}
 .mantra{font-family:var(--dev-serif);text-align:center;background:#fff2e6;color:#a62b0c;font-weight:600;
-  border:1px solid #f4cbb0;border-left:4px solid #d94814;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
-[data-theme="dark"] .mantra{background:#2e1912;color:#ffb38a;border-color:#593122;border-left-color:#ef644d}
+  border:1.5px solid #efb896;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
+[data-theme="dark"] .mantra{background:#2e1912;color:#ffb38a;border-color:#753c28}
 .iti-badge{display:inline-block;background:#f4eef9;color:#5b2178;border:1px solid #d8bfe8;border-radius:999px;
   padding:3px 14px;margin-top:6px;font-weight:600;font-size:.93em}
 [data-theme="dark"] .iti-badge{background:#281933;color:#dfb3f7;border-color:#523466}
@@ -243,8 +244,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
 
 .dv{color:var(--vermilion);font-weight:700;border-bottom:1.5px dotted var(--vermilion);padding:0 2px}
 .dv.blank{color:var(--muted);border-bottom-style:solid}
-.sank{font-family:var(--dev-serif);text-align:left;line-height:2.15;font-size:1em;padding:15px 14px;border:1.5px dashed var(--gold);border-radius:14px;
+.sank{font-family:var(--dev-serif);text-align:justify;text-justify:inter-word;line-height:2.15;font-size:1em;padding:15px 14px;border:1.5px dashed var(--gold);border-radius:14px;
   background:var(--surface);overflow-wrap:anywhere}
+.sank p{margin:0 0 .75em;text-indent:2em;text-align:justify;text-justify:inter-word}
+.sank p:last-child{margin-bottom:0}
 
 /* Bottom Thumb Navigation Bar */
 .bottom-dock{display:none;position:fixed;left:0;right:0;bottom:0;z-index:35;background:rgba(255,255,255,.92);
@@ -486,18 +489,16 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
     padding:clamp(11px,3.2vw,25px) clamp(12px,3.8vw,31px); margin-bottom:10px; border-radius:14px; border:1px solid var(--line);
     box-shadow:none; overflow-wrap:anywhere
   }
-  section.sec>h2 { font-family:var(--dev-serif); font-size:1.3em; line-height:1.42; margin-bottom:.55em }
-  section.sec>h2::after { width:40px; height:2px; margin-top:6px }
+  section.sec>h2 { font-family:var(--dev-serif); font-size:1.22em; line-height:1.42; margin-bottom:.7em }
   .sk { line-height:2; margin-block:.65em }
   .guide {
-    border:0; border-inline-start:3px solid var(--gold); border-radius:7px; text-align:start;
-    padding:6px 10px; font-size:.94em; line-height:1.65
+    border-radius:10px; text-align:center; padding:8px 12px; font-size:.94em; line-height:1.65
   }
-  .mantra,.sank { border:1px solid var(--gold-soft); border-radius:9px; padding:clamp(7px,2vw,15px) clamp(9px,2.5vw,18px) }
+  .mantra,.sank { border-radius:11px; padding:clamp(8px,2vw,15px) clamp(10px,2.5vw,18px) }
   .mantra { font-size:1.06em; line-height:1.72 }
-  .sank { border-inline-start:3px solid var(--gold); line-height:1.78 }
-  #content .guide { margin-block:.46em; background:#ecf7f4; color:#0e5a4c; border:1px solid #b5dfd5; border-inline-start:4px solid #167c68 }
-  [data-theme="dark"] #content .guide { background:#132b26; color:#8be3cf; border-color:#245248; border-inline-start-color:#3cb89d }
+  .sank { border:1.5px dashed var(--gold); line-height:1.78 }
+  #content .guide { margin-block:.46em; background:#ecf7f4; color:#0e5a4c; border:1.5px solid #9bd4c7 }
+  [data-theme="dark"] #content .guide { background:#132b26; color:#8be3cf; border-color:#2b6659 }
   #content .guide + .guide { margin-top:-.2em }
   #content .sk {
     padding:.05em .12em; margin:.43em 0; color:var(--ink); font-size:1.025em;
@@ -511,8 +512,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   }
   #content .sk.left .al + .al { margin-top:0; border-top:1px solid var(--line) }
   #content .sk.left .al { padding:.15em 0; margin-bottom:0 }
-  #content .mantra { margin-block:.48em; background:#fff2e6; color:#a62b0c; border-color:#f4cbb0; border-inline-start:4px solid #d94814 }
-  [data-theme="dark"] #content .mantra { background:#2e1912; color:#ffb38a; border-color:#593122; border-inline-start-color:#ef644d }
+  #content .mantra { margin-block:.48em; background:#fff2e6; color:#a62b0c; border:1.5px solid #efb896 }
+  [data-theme="dark"] #content .mantra { background:#2e1912; color:#ffb38a; border-color:#753c28 }
   #content :is(.sk,.ver,.pad) .al.g0 { color:var(--c1) }
   #content :is(.sk,.ver,.pad) .al.g1 { color:var(--c2) }
   #content .jay .al { color:inherit }
@@ -1039,7 +1040,8 @@ function sankalpPost(h,p){
   h=h.replace('शुभयोगे शुभकरणे शुभलग्ने शुभराशिस्थिते श्रीसूर्ये शुभराशिस्थिते श्रीचन्द्रे',
     `${V(p.yogWord+' योगे')} ${V(p.karanWord+' करणे')} ${V(p.lagnaWord+'लग्ने')} ${V(p.sunRashi+'राशिस्थिते')} श्रीसूर्ये ${V(p.moonRashi+'राशिस्थिते')} श्रीचन्द्रे`);
   h=h.replace(/समुद्रस्य (<span class="dv)/,`${V(p.jal)} $1`);
-  return h;
+  const paras=h.split(/(?:<br\s*\/?>\s*){2,}/i).map(s=>s.trim()).filter(Boolean);
+  return paras.length?paras.map(s=>`<p>${s}</p>`).join(''):h;
 }
 function renderSankalp(){
   const v=id=>$(id)?$(id).value.trim():'';
