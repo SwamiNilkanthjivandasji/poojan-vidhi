@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="gu-Deva" data-theme="dark">
+<html lang="gu-Deva" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#281c2a">
+<meta name="theme-color" content="#4c254f">
 <script>
 try {
-  if (localStorage.getItem('pujan_theme') === 'light') {
-    document.documentElement.dataset.theme = 'light';
-    document.querySelector('meta[name="theme-color"]').content = '#4c254f';
+  if (localStorage.getItem('pujan_theme') === 'dark') {
+    document.documentElement.dataset.theme = 'dark';
+    document.querySelector('meta[name="theme-color"]').content = '#281c2a';
   }
 } catch (e) {}
 </script>
@@ -443,9 +443,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
     border:1px dashed #65513e; border-radius:12px; overflow-wrap:anywhere
   }
 
+  main:has(#pujanView[style*="block"]) { padding-top:clamp(9px,2vw,20px) }
   #pujanView { max-width:820px; margin-inline:auto }
   .pujan-header {
-    padding:clamp(15px,4vw,31px); border:1px solid var(--line); border-radius:16px; text-align:start;
+    padding:clamp(12px,3.3vw,24px); border:1px solid var(--line); border-radius:16px; text-align:start;
     background:var(--card); color:var(--ink); box-shadow:none
   }
   .reader-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(10px,3vw,24px); align-items:center }
@@ -454,9 +455,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
     border:1px solid var(--gold-soft); border-radius:10px
   }
   .pujan-header .inv { color:var(--vermilion); font-size:clamp(11px,1.7vw,14px); line-height:1.55 }
-  .pujan-header h1 { color:var(--maroon); font-size:clamp(24px,4.9vw,43px); overflow-wrap:break-word; margin:6px 0 4px }
+  .pujan-header h1 { color:var(--maroon); font-size:clamp(24px,4.9vw,43px); overflow-wrap:break-word; margin:3px 0 2px }
   .pujan-header .sub { color:var(--muted); font-size:clamp(12px,1.8vw,15px) }
-  .pujan-actions { justify-content:flex-start; margin-top:13px; padding-top:10px; border-top:1px solid var(--line) }
+  .pujan-actions { justify-content:flex-start; margin-top:8px; padding-top:7px; border-top:1px solid var(--line) }
   .mini-pill { min-height:42px; border-radius:8px; border-color:var(--line); background:var(--surface); color:var(--maroon); font-size:14px }
   .mini-pill:first-child { background:var(--action); color:var(--action-ink); border-color:transparent }
   .mini-pill:first-child:is(:hover,:active) { background:var(--action-hover); color:var(--action-ink) }
@@ -470,60 +471,60 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .f { min-width:0 }
   .f input,.f select { border-radius:8px }
-  .sec-strip { padding:3px 2px 10px; scroll-snap-type:x proximity }
+  .sec-strip { padding:2px 2px 5px; scroll-snap-type:x proximity }
   .tab-pill { height:44px; border-radius:9px; border-color:var(--line); box-shadow:none; scroll-snap-align:start }
   section.sec {
-    padding:clamp(17px,4.2vw,39px); border-radius:14px; border:1px solid var(--line);
+    padding:clamp(11px,3.2vw,25px) clamp(12px,3.8vw,31px); margin-bottom:10px; border-radius:14px; border:1px solid var(--line);
     box-shadow:none; overflow-wrap:anywhere
   }
-  section.sec>h2 { font-family:var(--dev-serif); font-size:1.3em; line-height:1.5; margin-bottom:1em }
-  section.sec>h2::after { width:40px; height:2px; margin-top:10px }
+  section.sec>h2 { font-family:var(--dev-serif); font-size:1.3em; line-height:1.42; margin-bottom:.55em }
+  section.sec>h2::after { width:40px; height:2px; margin-top:6px }
   .sk { line-height:2; margin-block:.65em }
   .guide {
     border:0; border-inline-start:3px solid var(--gold); border-radius:7px; text-align:start;
-    padding:10px 13px; font-size:.94em; line-height:1.75
+    padding:6px 10px; font-size:.94em; line-height:1.65
   }
-  .mantra,.sank { border:1px solid var(--gold-soft); border-radius:9px; padding:clamp(12px,3vw,24px) }
-  .mantra { font-size:1.06em; line-height:1.95 }
-  .sank { border-inline-start:3px solid var(--gold); line-height:2.05 }
-  #content .guide { margin-block:1em; color:var(--tint-ink); background:var(--tint) }
-  #content .guide + .guide { margin-top:-.55em }
+  .mantra,.sank { border:1px solid var(--gold-soft); border-radius:9px; padding:clamp(7px,2vw,15px) clamp(9px,2.5vw,18px) }
+  .mantra { font-size:1.06em; line-height:1.72 }
+  .sank { border-inline-start:3px solid var(--gold); line-height:1.78 }
+  #content .guide { margin-block:.46em; color:var(--tint-ink); background:var(--tint) }
+  #content .guide + .guide { margin-top:-.2em }
   #content .sk {
-    padding:.55em .15em .65em; margin:.75em 0; color:var(--ink); font-size:1.025em;
-    text-wrap:pretty; border-bottom:1px solid var(--line)
+    padding:.05em .12em; margin:.43em 0; color:var(--ink); font-size:1.025em;
+    line-height:1.72; text-wrap:pretty
   }
-  #content .sk + .sk { margin-top:.2em }
-  #content .sk .al + .al { margin-top:.45em }
+  #content .sk + .sk { margin-top:0 }
+  #content .sk .al + .al { margin-top:.18em }
   #content .sk.left {
     padding:.3em .75em; border:1px solid var(--line); border-radius:8px; background:var(--surface);
-    line-height:1.8
+    line-height:1.68
   }
   #content .sk.left .al + .al { margin-top:0; border-top:1px solid var(--line) }
-  #content .sk.left .al { padding:.25em 0 }
-  #content .mantra { margin-block:.8em 1.05em; background:var(--surface); color:var(--ink); border-color:var(--line); border-bottom:2px solid var(--gold-soft) }
+  #content .sk.left .al { padding:.15em 0; margin-bottom:0 }
+  #content .mantra { margin-block:.48em; background:var(--surface); color:var(--ink); border-color:var(--line); border-bottom:2px solid var(--gold-soft) }
   #content :is(.sk,.ver,.pad,.jay) .al { color:inherit }
-  #content .jay { color:var(--maroon); font-size:.96em; margin-block:1em; padding:.5em 0 }
+  #content .jay { color:var(--maroon); font-size:.96em; line-height:1.55; margin-block:.5em; padding:.12em 0 }
   #content .ver,#content .pad {
-    margin-block:1em; padding:clamp(12px,3vw,24px); border:1px solid var(--gold-soft);
+    margin-block:.6em; padding:clamp(8px,2vw,16px); border:1px solid var(--gold-soft);
     border-radius:12px; background:var(--mantra-bg); color:var(--ink);
-    font-family:var(--dev-serif); line-height:1.9; overflow-wrap:anywhere
+    font-family:var(--dev-serif); line-height:1.7; overflow-wrap:anywhere
   }
   #content .verse-heading { color:var(--maroon); margin:1em 0 .35em; font:700 1em/1.6 var(--dev-serif) }
   #content .verse-heading + .ver { margin-top:0 }
   #content .ver .stz { margin:0; text-wrap:pretty }
   #content .verse-end { white-space:nowrap }
   #content .ver .stz + .stz,#content .pad p + p {
-    border-top:1px solid var(--gold-soft); margin-top:.7em; padding-top:.7em
+    border-top:1px solid var(--gold-soft); margin-top:.38em; padding-top:.38em
   }
   #content .pad h3 { color:var(--mantra-ink); margin:0 0 .6em }
-  #content .st-head { justify-content:center; margin:0 0 .8em }
+  #content .st-head { justify-content:center; margin:0 0 .38em }
   #content .st-title {
-    display:block; max-width:100%; padding:.42em .9em;
+    display:block; max-width:100%; padding:.24em .75em;
     border:1px solid var(--gold-soft); border-radius:13px; background:var(--surface);
     color:var(--maroon); box-shadow:none; text-align:center; text-wrap:balance;
     font-weight:700; line-height:1.55; overflow-wrap:break-word
   }
-  #content .step { border-color:var(--gold-soft); padding-top:1em }
+  #content .step { border-color:var(--gold-soft); padding:.5em 0 .14em }
   #content .step:first-of-type { padding-top:0 }
   #content .ref { background:var(--surface); max-width:100%; line-height:1.5 }
   .tb tr:nth-child(even) td { background:var(--surface) }
@@ -561,8 +562,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   .sheet-item.active { border-color:var(--gold-soft) }
   @media(max-width:560px) {
     #pujanView .reader-heading { align-items:start }
-    #pujanView .pujan-header { margin-bottom:11px }
-    #pujanView details.setup { margin-bottom:9px }
+    #pujanView .pujan-header { margin-bottom:8px }
+    #pujanView details.setup { margin-bottom:6px }
   }
 
   @media(max-width:1024px) {
@@ -626,7 +627,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
     </div>
     <div class="tools">
       <button class="icon-btn install-btn" id="installBtn" type="button">इंस्टोल</button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="थीम बदलो" aria-pressed="true">☀️</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="थीम बदलो" aria-pressed="false">🌙</button>
       <button class="icon-btn" id="refreshBtn" type="button" aria-label="पानुं रिफ्रेश करो" title="पानुं रिफ्रेश करो"><span class="refresh-icon" aria-hidden="true">↻</span></button>
       <button class="icon-btn" id="fm" type="button" aria-label="अक्षर नाना करो">A−</button>
       <button class="icon-btn" id="fp" type="button" aria-label="अक्षर मोटा करो">A+</button>
