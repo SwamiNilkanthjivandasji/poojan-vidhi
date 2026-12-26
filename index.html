@@ -112,8 +112,6 @@ main{max-width:760px;margin:auto;padding:12px 12px 24px}
 .pujan-row:active{background:var(--tint)}
 .pujan-row-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .pujan-row-title{font-weight:600;font-size:1.02em;color:var(--ink);line-height:1.38}
-.pujan-go{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--maroon);border:1px solid var(--gold-soft);
-  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
 .empty-msg{text-align:center;color:var(--muted);padding:28px 16px;font-size:15px}
 
 /* Pujan Header Card */
@@ -337,16 +335,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
       </div>
     </div>
 
-    <div class="catalog-layout">
-      <nav class="catalog-filters" id="pujanFilters" aria-label="पूजनना प्रकार">
-        <button type="button" data-category="all" aria-pressed="true">बधी विधिओ</button>
-        <button type="button" data-category="dedicated" aria-pressed="false">देव पूजन</button>
-        <button type="button" data-category="mahapuja" aria-pressed="false">महापूजा</button>
-        <button type="button" data-category="granth" aria-pressed="false">ग्रंथ पूजन</button>
-        <button type="button" data-category="other" aria-pressed="false">अन्य विधिओ</button>
-      </nav>
-      <div class="pujan-list-card" id="pujanGrid"></div>
-    </div>
+    <div class="pujan-list-card" id="pujanGrid"></div>
   </div>
 
   <!-- पूजन विधि स्क्रीन -->
@@ -901,28 +890,10 @@ window.addEventListener('scroll',()=>{
   });
 },{passive:true});
 
-const pujanCategories={
-  abhishek:'other', bor:'other', 'sthapan-uttar':'other',
-  ganesh:'dedicated', hanuman:'dedicated', shiv:'dedicated',
-  'mahapuja-anushtup':'mahapuja', 'mahapuja-shardul':'mahapuja',
-  shikshapatri:'granth', vachanamrut:'granth'
-};
-const pujanFilters=$('pujanFilters');
-const categoryLabels=new Map(Array.from(pujanFilters.querySelectorAll('button'),button=>[button.dataset.category,button.textContent]));
-let activeCategory='all';
 const catalogItems=[...(window.PUJAN_LIST||[])]
-  .map(item=>({...item,devTitle:dv(item.title),category:pujanCategories[item.id]||'other'}))
+  .map(item=>({...item,devTitle:dv(item.title)}))
   .sort((a,b)=>a.devTitle.localeCompare(b.devTitle,'hi'));
 
-pujanFilters.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-category]');
-  if(!button)return;
-  activeCategory=button.dataset.category;
-  for(const filter of pujanFilters.querySelectorAll('button')) {
-    filter.setAttribute('aria-pressed',String(filter===button));
-  }
-  renderHomeList($('searchPujan').value);
-});
 function renderHomeList(filter=''){
   const grid=$('pujanGrid');
   grid.innerHTML='';
@@ -931,8 +902,7 @@ function renderHomeList(filter=''){
   $('searchClear').classList.toggle('show',rawQ.length>0);
 
   const items=catalogItems.filter(item=>
-    (activeCategory==='all'||item.category===activeCategory) &&
-    (item.devTitle.toLowerCase().includes(q)||item.id.toLowerCase().includes(q))
+    item.devTitle.toLowerCase().includes(q)||item.id.toLowerCase().includes(q)
   );
 
   $('pujanCount').textContent=devNum(items.length)+' पूजन';
@@ -949,9 +919,17 @@ function renderHomeList(filter=''){
     const row=document.createElement('button');
     row.type='button';
     row.className='pujan-row';
-    row.innerHTML=`<span class="pujan-row-left"><span class="pujan-type">${categoryLabels.get(item.category)}</span><span class="pujan-row-title">${item.devTitle}</span></span><span class="pujan-go" aria-hidden="true"></span>`;
+    const title=document.createElement('span');
+    title.className='pujan-row-title';
+    title.textContent=item.devTitle;
+    row.appendChild(title);
     row.onclick=()=>openPujan(item);
-    grid.appendChild(row);
+
+    const slot=document.createElement('div');
+    slot.className='shelf-slot';
+    slot.dataset.cover=catalogItems.indexOf(item)%5;
+    slot.appendChild(row);
+    grid.appendChild(slot);
   });
 }
 renderHomeList();
