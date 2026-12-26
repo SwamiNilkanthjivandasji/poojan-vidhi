@@ -377,7 +377,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   }
   .shelf-lamp::after {
     content:""; position:absolute; inset:auto 3px -2px; height:5px; border-radius:50%;
-    background:#fff2c6; box-shadow:0 1px 3px #ffdb8399
+    background:radial-gradient(ellipse at 50% 40%,#fffdf3,#ffe6aa 66%,#ca8f50); box-shadow:0 1px 2px #bd85444d
   }
   .shelf-slot {
     --cover:#634063; --cover-dark:#3d243f; --foil:#f6d49d;
@@ -406,10 +406,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   }
   .pujan-photo-frame { position:relative; display:block }
   .pujan-photo-frame::after {
-    content:""; position:absolute; pointer-events:none; inset:-17px 0 0;
-    background:conic-gradient(from 152deg at 50% -7px,
-      transparent 0deg,#ffe2a34f 12deg,#ffe5a96e 28deg,#ffe2a34f 44deg,transparent 56deg);
-    mask-image:linear-gradient(#000,#000a 40%,transparent 96%)
+    content:""; position:absolute; pointer-events:none; inset:1px; border-radius:3px;
+    background:radial-gradient(ellipse 49% 77% at 50% 5%,
+      #fff0c463 0%,#ffdda142 30%,#ffd0861f 61%,#ffd08608 84%,transparent 100%)
   }
   .pujan-photo {
     display:block; width:100%; max-width:100%; height:auto; aspect-ratio:1.13; object-fit:cover;
@@ -418,7 +417,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   .pujan-row-title {
     display:grid; align-content:center; min-height:2.65em; color:inherit;
     font-family:var(--dev-serif); font-size:clamp(18px,2.6vw,23px);
-    font-weight:700; line-height:1.39; overflow-wrap:break-word; text-wrap:balance
+    font-weight:700; line-height:1.45; overflow-wrap:break-word; text-wrap:balance
   }
   @media(hover:hover) {
     .pujan-row:hover {
