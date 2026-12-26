@@ -364,8 +364,34 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   .search-clear { min-width:32px; min-height:32px }
   .pujan-list-card {
     display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0;
-    padding:0 12px 12px; border:1px solid var(--gold-soft); border-radius:15px;
-    background:var(--surface); box-shadow:inset 0 4px 14px #35201916; overflow:hidden
+    position:relative; isolation:isolate; padding:37px 12px 12px;
+    border:1px solid var(--gold-soft); border-radius:15px;
+    background:var(--surface); box-shadow:inset 0 4px 14px #35201926; overflow:hidden
+  }
+  .pujan-list-card:has(.shelf-lamp)::before {
+    content:""; position:absolute; z-index:-1; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse min(50vw,540px) 325px at center 8px,
+      #fff3c9e8 0%,#ffd88687 34%,#e0a35232 70%,transparent 100%)
+  }
+  [data-theme="dark"] .pujan-list-card:has(.shelf-lamp)::before {
+    background:radial-gradient(ellipse min(50vw,540px) 325px at center 8px,
+      #f4b36580 0%,#d788394d 40%,#a75f261f 75%,transparent 100%)
+  }
+  .pujan-list-card:not(:has(.shelf-lamp)) { padding-top:0 }
+  .shelf-lamp {
+    position:absolute; top:7px; left:50%; z-index:3; width:34px; height:30px;
+    transform:translateX(-50%); pointer-events:none
+  }
+  .shelf-lamp::before {
+    content:""; position:absolute; inset:0 2px auto; height:15px; z-index:1;
+    border-radius:45% 45% 24% 24%;
+    background:linear-gradient(100deg,#683b22,#cc965c 38%,#a06a3d 68%,#694020);
+    box-shadow:0 2px 0 #674121
+  }
+  .shelf-lamp::after {
+    content:""; position:absolute; top:11px; left:50%; width:17px; height:13px;
+    transform:translateX(-50%); border-radius:20% 20% 50% 50%;
+    background:#fff2c8; box-shadow:0 0 8px 3px #ffe3a2,0 8px 23px 5px #ffd179b3
   }
   .shelf-slot {
     --cover:#634063; --cover-dark:#3d243f; --foil:#f6d49d;
@@ -1103,7 +1129,7 @@ const catalogItems=[...(window.PUJAN_LIST||[])]
 
 function renderHomeList(filter=''){
   const grid=$('pujanGrid');
-  grid.innerHTML='';
+  grid.replaceChildren();
   const rawQ=filter.trim();
   const q=dv(rawQ).toLowerCase();
   $('searchClear').classList.toggle('show',rawQ.length>0);
@@ -1121,6 +1147,11 @@ function renderHomeList(filter=''){
     grid.appendChild(empty);
     return;
   }
+
+  const lamp=document.createElement('span');
+  lamp.className='shelf-lamp';
+  lamp.setAttribute('aria-hidden','true');
+  grid.appendChild(lamp);
 
   items.forEach(item=>{
     const row=document.createElement('button');
