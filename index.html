@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#193e35">
+<meta name="theme-color" content="#4c254f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -311,7 +311,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   <div id="homeView">
     <div class="home-banner">
       <div class="hero-top">
-        <div class="hero-arches" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="hero-seal" aria-hidden="true"><img src="icon-192.png" alt="" width="48" height="48"></div>
         <div class="hero-text">
           <p class="inv">॥ श्रीस्वामिनारायणो विजयतेतराम् ॥</p>
           <h1>पूजन विधि संग्रह</h1>
@@ -463,7 +463,7 @@ function applyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
   $('themeBtn').textContent=t==='dark'?'☀️':'🌙';
   $('themeBtn').setAttribute('aria-pressed', t==='dark');
-  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#202923':'#193e35';
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#281c2a':'#4c254f';
   try{localStorage.setItem('pujan_theme',t);}catch(e){}
 }
 (function(){
@@ -908,6 +908,7 @@ const pujanCategories={
   shikshapatri:'granth', vachanamrut:'granth'
 };
 const pujanFilters=$('pujanFilters');
+const categoryLabels=new Map(Array.from(pujanFilters.querySelectorAll('button'),button=>[button.dataset.category,button.textContent]));
 let activeCategory='all';
 const catalogItems=[...(window.PUJAN_LIST||[])]
   .map(item=>({...item,devTitle:dv(item.title),category:pujanCategories[item.id]||'other'}))
@@ -948,7 +949,7 @@ function renderHomeList(filter=''){
     const row=document.createElement('button');
     row.type='button';
     row.className='pujan-row';
-    row.innerHTML=`<span class="pujan-row-left"><span class="pujan-row-title">${item.devTitle}</span></span><span class="pujan-go" aria-hidden="true"></span>`;
+    row.innerHTML=`<span class="pujan-row-left"><span class="pujan-type">${categoryLabels.get(item.category)}</span><span class="pujan-row-title">${item.devTitle}</span></span><span class="pujan-go" aria-hidden="true"></span>`;
     row.onclick=()=>openPujan(item);
     grid.appendChild(row);
   });
