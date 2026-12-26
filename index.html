@@ -309,7 +309,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   <div id="homeView">
     <div class="home-banner">
       <div class="hero-top">
-        <div class="hero-seal" aria-hidden="true"><img src="icon-192.png" alt="" width="48" height="48"></div>
+        <img class="hero-photo" src="images/poojan-banner.jpg" alt="" width="1280" height="720" fetchpriority="high">
         <div class="hero-text">
           <p class="inv">॥ श्रीस्वामिनारायणो विजयतेतराम् ॥</p>
           <h1>पूजन विधि संग्रह</h1>
@@ -922,7 +922,15 @@ function renderHomeList(filter=''){
     const title=document.createElement('span');
     title.className='pujan-row-title';
     title.textContent=item.devTitle;
-    row.appendChild(title);
+    const photo=document.createElement('img');
+    photo.className='pujan-photo';
+    photo.src=`images/${item.id}.jpg`;
+    photo.alt='';
+    photo.width=440;
+    photo.height=440;
+    photo.loading='lazy';
+    photo.decoding='async';
+    row.append(photo,title);
     row.onclick=()=>openPujan(item);
 
     const slot=document.createElement('div');
