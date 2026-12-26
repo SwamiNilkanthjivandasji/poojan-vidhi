@@ -47,10 +47,9 @@ try {
   --shadow-lg:0 10px 28px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;scroll-padding-top:68px;overflow-x:hidden;overscroll-behavior-y:none;touch-action:pan-x pan-y}
-body{overscroll-behavior-y:none}
+html{scroll-behavior:smooth;scroll-padding-top:68px;overflow-x:clip;overscroll-behavior-y:contain}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--dev);font-size:var(--fs);line-height:1.78;
-  overflow-x:hidden;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));transition:background .2s,color .2s}
+  overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));transition:background .2s,color .2s}
 
 /* Top App Bar (Clean App Style) */
 .bar{position:sticky;top:0;z-index:30;background:var(--card);color:var(--ink);
