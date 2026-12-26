@@ -20,34 +20,39 @@
 @font-face{font-family:'Bhujmandir Hari';src:url('fonts/BhujmandirHari.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;size-adjust:120%;unicode-range:U+0A80-0AFF}
 @font-face{font-family:'Bhujmandir Hari';src:url('fonts/BhujmandirHari-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap;size-adjust:120%;unicode-range:U+0A80-0AFF}
 :root{
-  --bg:#f4f2ee; --card:#ffffff; --ink:#2a1d1b; --muted:#6f5f5a;
-  --vermilion:#c8321b; --maroon:#5a0f1c; --maroon-dark:#3f0912;
-  --gold:#a97c1f; --gold-soft:#e8d6a6;
+  --bg:#f5f1ea; --card:#ffffff; --ink:#2a1d1b; --muted:#6f5f5a;
+  --vermilion:#c8321b; --maroon:#5a0f1c; --maroon-dark:#3a0811;
+  --gold:#a97c1f; --gold-bright:#d9a441; --gold-soft:#e8d6a6;
   --tint:#fbf3e6; --tint-ink:#7a3a0c; --line:#e7dccb;
-  --mantra-bg:#fff4f1; --mantra-ink:#8c1d10;
+  --mantra-bg:#fff5f2; --mantra-ink:#8c1d10;
   --fs:18px; --c1:#8a1c1c; --c2:#1f4f8a;
   --guj:'Bhujmandir Hari','Noto Sans Gujarati','Shruti','Nirmala UI',system-ui,sans-serif;
   --dev:'Bhujmandir Hari','Noto Serif Devanagari','Mangal','Nirmala UI','Kokila',serif;
-  --shadow:0 3px 12px rgba(90,15,28,.07);
+  --shadow:0 4px 16px rgba(90,15,28,.06);
+  --shadow-lg:0 8px 24px rgba(90,15,28,.10);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;scroll-padding-top:68px;overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--guj);font-size:var(--fs);line-height:1.78;
+body{margin:0;background:var(--bg);background-image:radial-gradient(circle at 50% 0%,rgba(232,214,166,.28),transparent 520px);color:var(--ink);font-family:var(--guj);font-size:var(--fs);line-height:1.78;
   overflow-x:hidden;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 
 /* Slim Top App Bar */
 .bar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--maroon),var(--maroon-dark));color:#fff;
-  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;box-shadow:0 3px 14px rgba(42,8,14,.22);
+  border-bottom:1px solid rgba(232,214,166,.25)}
+.read-progress{position:absolute;left:0;bottom:0;height:3px;width:0%;background:linear-gradient(90deg,var(--gold-bright),#ffe099);transition:width .12s linear;display:none}
+.read-progress.show{display:block}
 .bar-row{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
 .bar-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .bar-title{font-weight:700;font-size:16.5px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.icon-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.26);
+.tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.icon-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.24);
   min-width:40px;height:38px;border-radius:11px;font:600 14px var(--guj);cursor:pointer;padding:0 11px;
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0}
-.icon-btn:active{background:rgba(255,255,255,.28);transform:scale(.97)}
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;transition:background .15s,transform .1s}
+.icon-btn:active{background:rgba(255,255,255,.28);transform:scale(.96)}
 .back-btn{display:none}
 .back-btn.show{display:inline-flex}
-.install-btn{display:none;background:var(--gold);border-color:#ffd27a;color:#fff;font-weight:700}
+.install-btn{display:none;background:linear-gradient(135deg,var(--gold-bright),var(--gold));border-color:#ffe099;color:#fff;font-weight:700}
 .install-btn.show{display:inline-flex}
 
 .sync-banner{display:none;background:#1f5c38;color:#fff;font-size:13px;text-align:center;padding:7px 12px}
@@ -56,42 +61,53 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--guj);font-
 main{max-width:760px;margin:auto;padding:14px 12px 24px}
 
 /* Home View */
-.home-banner{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--maroon);border-radius:18px;
-  padding:20px 16px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow)}
-.home-banner .inv{color:var(--vermilion);font-weight:700;font-size:14px;margin:0;letter-spacing:.3px}
-.home-banner h1{margin:6px 0 4px;font-size:1.5em;color:var(--maroon);line-height:1.25}
+.home-banner{position:relative;overflow:hidden;background:linear-gradient(180deg,#fffdf9 0%,#fbf3e6 100%);
+  border:1px solid var(--gold-soft);border-top:4px solid var(--maroon);border-radius:20px;
+  padding:22px 16px 20px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow)}
+.home-emblem{width:54px;height:54px;border-radius:15px;border:2px solid var(--gold-soft);box-shadow:0 3px 10px rgba(90,15,28,.12);
+  margin:0 auto 10px;display:block;object-fit:cover;background:#fff}
+.home-banner .inv{color:var(--vermilion);font-weight:700;font-size:13.5px;margin:0;letter-spacing:.3px}
+.home-banner h1{margin:6px 0 4px;font-size:1.55em;color:var(--maroon);line-height:1.25}
 .home-banner p{margin:0;font-size:14px;color:var(--muted)}
 
-.search-wrap{margin-bottom:14px}
-.search-input{width:100%;height:46px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);
-  font:500 16px var(--guj);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.03)}
-.search-input:focus{border-color:var(--gold);outline:none}
+.search-wrap{position:relative;margin-bottom:14px}
+.search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:16px;line-height:1}
+.search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;
+  background:var(--tint);color:var(--maroon);font-size:14px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center}
+.search-clear.show{display:inline-flex}
+.search-input{width:100%;height:48px;padding:0 42px 0 40px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);
+  font:500 16px var(--guj);color:var(--ink);box-shadow:0 2px 8px rgba(90,15,28,.04);transition:border-color .15s,box-shadow .15s}
+.search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,124,31,.15);outline:none}
+.empty-msg{text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:24px 16px;font-size:15px}
 
-.pujan-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.pujan-grid{display:grid;grid-template-columns:1fr;gap:11px}
 @media(min-width:620px){.pujan-grid{grid-template-columns:repeat(2,1fr)}}
-.pujan-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:15px;
-  padding:15px 16px;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  cursor:pointer;box-shadow:var(--shadow);transition:transform .1s,border-color .15s}
+.pujan-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:16px;
+  padding:15px 16px;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .14s,border-color .15s,box-shadow .15s,background .15s}
+@media(hover:hover){.pujan-card:hover{transform:translateY(-2px);border-color:var(--gold-bright);box-shadow:var(--shadow-lg)}}
 .pujan-card:active{transform:scale(.985);border-color:var(--vermilion);background:#fffcf7}
 .pujan-card-info{text-align:left;min-width:0}
-.pujan-num{display:inline-block;font-size:12px;font-weight:700;color:var(--tint-ink);background:var(--tint);
-  padding:2px 9px;border-radius:999px;margin-bottom:3px}
+.pujan-num{display:inline-block;font-size:11.5px;font-weight:700;color:var(--tint-ink);background:var(--tint);
+  border:1px solid var(--gold-soft);padding:1px 9px;border-radius:999px;margin-bottom:4px}
 .pujan-card h2{margin:0;font-size:1.05em;color:var(--maroon);font-weight:700;line-height:1.35}
 .pujan-card p{margin:2px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pujan-go{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--maroon);
-  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.pujan-go{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--maroon);border:1px solid var(--gold-soft);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;transition:background .15s,color .15s}
+.pujan-card:active .pujan-go{background:var(--maroon);color:#fff}
 
 /* Pujan Header Card */
-.pujan-header{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:18px;
-  padding:18px 16px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow)}
+.pujan-header{background:linear-gradient(180deg,#fffdf9 0%,#fbf3e6 100%);border:1px solid var(--gold-soft);border-top:4px solid var(--gold);border-radius:20px;
+  padding:18px 16px 16px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow)}
 .pujan-header .inv{color:var(--vermilion);font-weight:700;font-size:13.5px;margin:0}
-.pujan-header h1{margin:5px 0 3px;font-size:1.6em;line-height:1.25;color:var(--maroon);font-weight:700}
+.pujan-header h1{margin:5px 0 3px;font-size:1.58em;line-height:1.25;color:var(--maroon);font-weight:700}
 .pujan-header .sub{color:var(--muted);font-size:13.5px;margin:0}
 
 /* Collapsible Sankalp Settings */
-details.setup{background:var(--card);border:1.5px solid var(--gold);border-radius:16px;margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden}
+details.setup{background:var(--card);border:1.5px solid var(--gold);border-radius:18px;margin-bottom:16px;box-shadow:var(--shadow);overflow:visible}
 details.setup>summary{cursor:pointer;padding:13px 14px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:linear-gradient(to right,#fffdf9,var(--tint));min-height:58px}
+  background:linear-gradient(to right,#fffdf9,var(--tint));min-height:58px;border-radius:16px}
+details.setup[open]>summary{border-radius:16px 16px 0 0}
 details.setup>summary::-webkit-details-marker{display:none}
 .setup-sum-left{text-align:left;min-width:0}
 .setup-sum-title{font-weight:700;color:var(--maroon);font-size:15px;display:block}
@@ -101,38 +117,64 @@ details.setup>summary::-webkit-details-marker{display:none}
 details.setup[open] .setup-toggle::after{content:" ▲"}
 details.setup:not([open]) .setup-toggle::after{content:" ▼"}
 
-.setup-body{padding:6px 14px 18px;border-top:1px solid var(--line);background:var(--card)}
-.setup-body h3{font-size:14px;margin:16px 0 8px;color:var(--maroon);font-weight:700;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.setup-body{padding:8px 14px 18px;border-top:1px solid var(--line);background:var(--card);border-radius:0 0 16px 16px}
+.setup-body h3{font-size:14px;margin:16px 0 10px;color:var(--maroon);font-weight:700;border-bottom:1px dashed var(--line);padding-bottom:5px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(max-width:380px){.grid{grid-template-columns:1fr}}
 .f{display:flex;flex-direction:column;gap:4px}
 .f label{font-size:12.5px;color:var(--muted);font-weight:600}
 .f input,.f select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;
-  background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-.f input:focus,.f select:focus{border-color:var(--gold);background:#fff;outline:none}
+  background:var(--bg);color:var(--ink);min-height:44px;width:100%;transition:border-color .15s,background .15s,box-shadow .15s}
+.f input:focus,.f select:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(169,124,31,.12);outline:none}
 .f.chk{flex-direction:row;align-items:center;gap:8px;min-height:44px;padding-top:16px}
 .f.chk input{min-height:0;width:22px;height:22px;accent-color:var(--maroon)}
-.calc-out{font-size:13px;color:var(--tint-ink);background:var(--tint);padding:9px 11px;border-radius:10px;margin-top:10px;text-align:center}
-.btn{font:600 15px var(--guj);background:var(--vermilion);color:#fff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;min-height:44px}
-.btn.ghost{background:var(--tint);color:var(--maroon);border:1px solid var(--gold)}
+.calc-out{font-size:13px;color:var(--tint-ink);background:var(--tint);border:1px solid #f0dfc0;padding:9px 11px;border-radius:11px;margin-top:10px;text-align:center}
+.btn{font:600 15px var(--guj);background:linear-gradient(135deg,var(--vermilion),#a82410);color:#fff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;min-height:44px;box-shadow:0 3px 10px rgba(200,50,27,.22);transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--tint);color:var(--maroon);border:1px solid var(--gold);box-shadow:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+
+/* Village Search Box & Autocomplete */
+.village-box{position:relative;margin-bottom:12px;background:var(--tint);border:1px solid var(--gold-soft);border-radius:14px;padding:10px 11px}
+.village-box-lbl{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);margin-bottom:6px}
+.v-input-wrap{position:relative}
+.v-input-wrap input{width:100%;height:44px;padding:0 36px 0 36px;border-radius:11px;border:1.5px solid var(--gold-soft);background:#fff;
+  font:500 15.5px var(--guj);color:var(--ink)}
+.v-input-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,124,31,.15);outline:none}
+.v-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:15px}
+.v-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;
+  background:var(--tint);color:var(--maroon);font-size:13px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center}
+.v-clear.show{display:inline-flex}
+.v-results{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:25;background:#fff;border:1.5px solid var(--gold);
+  border-radius:13px;max-height:240px;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.v-results.show{display:block}
+.v-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:15px}
+.v-item:last-child{border-bottom:0}
+.v-item:hover,.v-item:active{background:var(--tint)}
+.v-item-name{font-weight:700;color:var(--maroon)}
+.v-item-meta{font-size:12px;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.v-item.custom{color:var(--vermilion);font-weight:600}
+.v-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.v-chip{font:600 12.5px var(--guj);background:#fff;color:var(--maroon);border:1px solid var(--gold-soft);border-radius:999px;
+  padding:4px 10px;cursor:pointer;transition:background .12s,color .12s}
+.v-chip:active,.v-chip.active{background:var(--maroon);color:#fff;border-color:var(--maroon)}
 
 /* Vidhi Sections */
 section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
 section.sec>h2{margin:0 0 14px;font-size:1.15em;color:var(--maroon);font-weight:700;text-align:center;line-height:1.4}
-section.sec>h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:var(--gold);margin:8px auto 0}
+section.sec>h2::after{content:"";display:block;width:48px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));margin:8px auto 0}
 .jay{text-align:center;font-weight:700;margin:12px 0;line-height:1.75}
 .guide{background:var(--tint);color:var(--tint-ink);border:1px solid #f0dfc0;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.95em;text-align:center}
 .sk{font-family:var(--dev);text-align:center;font-size:1.02em;line-height:2.05;margin:8px 0;overflow-wrap:anywhere}
 .sk.left{text-align:left;padding:0 4px}
 .mantra{font-family:var(--dev);text-align:center;background:var(--mantra-bg);color:var(--mantra-ink);font-weight:600;
-  border:1px solid #f3d5cd;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
+  border:1px solid #f3d5cd;border-left:4px solid var(--vermilion);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9;overflow-wrap:anywhere}
 .ref{display:inline-block;font:500 .68em var(--guj);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
 .step{padding:16px 0 6px;margin:0;border-top:1px solid var(--line)}
 section.sec>h2+.step{border-top:0;padding-top:0}
 .st-head{display:flex;justify-content:center;margin:2px 0 12px}
 .st-title{display:inline-block;font-family:var(--dev);font-weight:600;font-size:1em;line-height:1.5;margin:0;text-align:center;
-  color:var(--maroon);background:var(--tint);border:1px solid var(--gold);border-radius:999px;padding:5px 18px;max-width:100%}
+  color:var(--maroon);background:linear-gradient(180deg,#fffdf9,var(--tint));border:1px solid var(--gold);border-radius:999px;padding:5px 18px;max-width:100%;box-shadow:0 2px 6px rgba(169,124,31,.08)}
 .pad{margin:16px 0}
 .pad h3{margin:0 0 6px;text-align:center;color:var(--maroon);font-size:1em}
 .pad p{margin:0;text-align:center;line-height:1.95}
@@ -154,17 +196,19 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
 
 .dv{color:var(--vermilion);font-weight:700;border-bottom:1.5px dotted var(--vermilion);padding:0 2px}
 .dv.blank{color:var(--muted);border-bottom-style:solid}
-.sank{font-family:var(--dev);text-align:left;line-height:2.15;font-size:1em;padding:13px;border:1.5px dashed var(--gold);border-radius:12px;background:var(--bg);overflow-wrap:anywhere}
+.sank{font-family:var(--dev);text-align:left;line-height:2.15;font-size:1em;padding:15px 14px;border:1.5px dashed var(--gold);border-radius:14px;
+  background:linear-gradient(180deg,#fdfaf2,#f7efdd);overflow-wrap:anywhere;box-shadow:inset 0 0 12px rgba(169,124,31,.06)}
 
 /* Bottom Thumb Navigation Bar (Mobile App Feel) */
-.bottom-dock{display:none;position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--card);
-  border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
-  box-shadow:0 -4px 16px rgba(0,0,0,.09)}
+.bottom-dock{display:none;position:fixed;left:0;right:0;bottom:0;z-index:35;background:rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-top:1px solid var(--gold-soft);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -4px 18px rgba(90,15,28,.10)}
 .bottom-dock.show{display:block}
 .dock-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;align-items:center}
 .dock-btn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--maroon);
-  font:700 14px var(--guj);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.dock-btn.primary{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+  font:700 14px var(--guj);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s,background .15s}
+.dock-btn.primary{background:linear-gradient(135deg,var(--maroon),var(--maroon-dark));color:#fff;border-color:var(--maroon)}
 .dock-btn:active{transform:scale(.97)}
 
 /* Section Bottom Sheet */
@@ -178,7 +222,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
 .sheet-title{text-align:center;font-weight:700;color:var(--maroon);font-size:16px;margin:0 0 12px}
 .sheet-list{display:grid;grid-template-columns:1fr;gap:8px}
 .sheet-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;
-  background:var(--tint);color:var(--maroon);text-decoration:none;font:600 15px var(--guj);border:1px solid var(--gold-soft)}
+  background:var(--tint);color:var(--maroon);text-decoration:none;font:600 15px var(--guj);border:1px solid var(--gold-soft);transition:background .12s,color .12s}
+.sheet-item.active{background:var(--maroon);color:#fff;border-color:var(--maroon)}
 .sheet-item:active{background:var(--maroon);color:#fff}
 
 /* ===== આડો (Landscape) મોબાઇલ: ઊંચાઈ ઓછી હોય ત્યારે ===== */
@@ -225,18 +270,22 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
       <button class="icon-btn" id="fp" aria-label="અક્ષર મોટા કરો">A+</button>
     </div>
   </div>
+  <div class="read-progress" id="readProgress"></div>
 </header>
 
 <main>
   <!-- હોમ સ્ક્રીન -->
   <div id="homeView">
     <div class="home-banner">
+      <img src="icon-192.png" alt="" class="home-emblem">
       <p class="inv">॥ શ્રીસ્વામિનારાયણો વિજયતેતરામ્ ॥</p>
       <h1>પૂજન વિધિ સંગ્રહ</h1>
       <p>શ્રી સ્વામિનારાયણ મંદિર, ભુજ-કચ્છ</p>
     </div>
     <div class="search-wrap">
+      <span class="search-ico" aria-hidden="true">🔍</span>
       <input type="search" class="search-input" id="searchPujan" placeholder="પૂજન શોધો... (દા.ત. અભિષેક, મહાપૂજા, ગણેશ)">
+      <button type="button" class="search-clear" id="searchClear" aria-label="શોધ સાફ કરો">✕</button>
     </div>
     <div class="pujan-grid" id="pujanGrid"></div>
   </div>
@@ -289,6 +338,16 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
         </div>
 
         <h3>સ્થળ અને ઉત્સવ વિગતો</h3>
+        <div class="village-box" id="villageBox">
+          <label class="village-box-lbl" for="villageSearch">ગામ / શહેર શોધો (ગુજરાતી અથવા English માં લખો)</label>
+          <div class="v-input-wrap">
+            <span class="v-ico" aria-hidden="true">🔍</span>
+            <input type="text" id="villageSearch" autocomplete="off" placeholder="દા.ત. ભુજ, માધાપર, bhuj, madhapar...">
+            <button type="button" class="v-clear" id="villageClear" aria-label="સાફ કરો">✕</button>
+          </div>
+          <div class="v-results" id="villageResults" role="listbox"></div>
+          <div class="v-quick" id="villageQuick"></div>
+        </div>
         <div class="grid" id="placeGrid">
           <div class="f"><label for="i-desh">દેશ (પ્રદેશ)</label><input type="text" id="i-desh" value="कच्छ" placeholder="દા.ત. कच्छ"></div>
           <div class="f"><label for="i-gram">ગ્રામ / નગર</label><input type="text" id="i-gram" value="भुज" placeholder="દા.ત. भुज"></div>
@@ -323,6 +382,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
 </div>
 
 <script src="pujans/list.js"></script>
+<script src="pujans/villages.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 
@@ -628,6 +688,8 @@ function openPujan(item){
     buildSectionSheet();
     $('homeView').style.display='none';
     $('pujanView').style.display='block';
+    $('readProgress').classList.add('show');
+    $('readProgress').style.width='0%';
     window.scrollTo(0,0);
     renderSankalp();
     requestWakeLock();
@@ -650,6 +712,7 @@ function goHome(){
   $('homeView').style.display='block';
   $('backBtn').classList.remove('show');
   $('bottomDock').classList.remove('show');
+  $('readProgress').classList.remove('show');
   $('barTitle').textContent='પૂજન વિધિ સંગ્રહ';
   window.scrollTo(0,0);
 }
@@ -657,22 +720,45 @@ $('backBtn').onclick=()=>{ if(history.state&&history.state.view==='pujan') histo
 window.addEventListener('popstate',()=>{ if(activePujan) goHome(); });
 try{history.replaceState({view:'home'},'');}catch(e){}
 
+/* Reading Progress & Active Section Highlight */
+window.addEventListener('scroll',()=>{
+  if(!activePujan) return;
+  const doc=document.documentElement;
+  const max=doc.scrollHeight-window.innerHeight;
+  const pct=max>0?Math.min(100,Math.max(0,(window.scrollY/max)*100)):0;
+  $('readProgress').style.width=pct.toFixed(1)+'%';
+  const secs=$('content').querySelectorAll('section.sec');
+  let curId='';
+  secs.forEach(s=>{ if(s.getBoundingClientRect().top<=140) curId=s.id; });
+  $('sheetList').querySelectorAll('.sheet-item').forEach(a=>{
+    a.classList.toggle('active', curId && a.getAttribute('href')==='#'+curId);
+  });
+},{passive:true});
+
 /* Render & Filter home cards */
 function renderHomeList(filter=''){
   const grid=$('pujanGrid');
   grid.innerHTML='';
   const q=filter.trim().toLowerCase();
-  [...(window.PUJAN_LIST||[])].sort((a,b)=>a.title.localeCompare(b.title,'gu')).forEach((item,idx)=>{
+  $('searchClear').classList.toggle('show',q.length>0);
+  const items=[...(window.PUJAN_LIST||[])].sort((a,b)=>a.title.localeCompare(b.title,'gu'));
+  let shown=0;
+  items.forEach((item,idx)=>{
     if(q && !item.title.toLowerCase().includes(q)) return;
+    shown++;
     const card=document.createElement('div');
     card.className='pujan-card';
     card.innerHTML=`<div class="pujan-card-info"><span class="pujan-num">પૂજન ${idx+1}</span><h2>${item.title}</h2></div><div class="pujan-go">→</div>`;
     card.onclick=()=>openPujan(item);
     grid.appendChild(card);
   });
+  if(!shown){
+    grid.innerHTML=`<div class="empty-msg" style="grid-column:1/-1">“${filter.trim()}” માટે કોઈ પૂજન મળ્યું નથી.</div>`;
+  }
 }
 renderHomeList();
 $('searchPujan').addEventListener('input',(e)=>renderHomeList(e.target.value));
+$('searchClear').onclick=()=>{$('searchPujan').value='';renderHomeList('');$('searchPujan').focus();};
 
 let mTouched=false;
 $('i-mgram').addEventListener('input',()=>{mTouched=true;});
@@ -680,6 +766,102 @@ $('i-gram').addEventListener('input',()=>{ if(!mTouched) $('i-mgram').value=$('i
 ['i-samvat','i-ayan','i-month','i-adhik','i-paksha','i-tithi','i-vaar','i-nak','i-yog','i-karan','i-lagna','i-srashi','i-crashi','i-jal','i-jalname','i-desh','i-gram','i-tat','i-mgram'].forEach(id=>{
   $(id).addEventListener('input',renderSankalp);$(id).addEventListener('change',renderSankalp);
 });
+
+/* ===== ગામ / શહેર સર્ચ અને ક્વિક સિલેક્ટ ===== */
+const DEFAULT_QUICK=['ભુજ','માધાપર','સુખપર','માંડવી','અંજાર','અમદાવાદ','વડતાલ','ગઢડા'];
+function getRecentVillages(){
+  try{const r=JSON.parse(localStorage.getItem('pujan_recent_villages')||'[]');return Array.isArray(r)?r:[];}catch(e){return [];}
+}
+function saveRecentVillage(v){
+  try{
+    let list=getRecentVillages().filter(x=>x.g!==v.g);
+    list.unshift(v);
+    if(list.length>8) list=list.slice(0,8);
+    localStorage.setItem('pujan_recent_villages',JSON.stringify(list));
+  }catch(e){}
+}
+function applyVillage(v){
+  $('i-gram').value=v.g;
+  if(!mTouched) $('i-mgram').value=v.g;
+  if(v.d!==undefined && v.d!=='') $('i-desh').value=v.d;
+  if(v.j) $('i-jal').value=v.j;
+  if(v.jn!==undefined) $('i-jalname').value=v.jn;
+  if(v.t) $('i-tat').value=v.t;
+  $('villageSearch').value=v.g;
+  $('villageClear').classList.add('show');
+  $('villageResults').classList.remove('show');
+  saveRecentVillage(v);
+  renderVillageQuick();
+  renderSankalp();
+}
+function renderVillageQuick(){
+  const wrap=$('villageQuick');
+  const cur=$('i-gram').value.trim();
+  const all=window.VILLAGE_LIST||[];
+  const recent=getRecentVillages();
+  const chips=[];
+  recent.forEach(r=>{if(chips.length<8 && !chips.some(c=>c.g===r.g)) chips.push(r);});
+  DEFAULT_QUICK.forEach(name=>{
+    if(chips.length>=8) return;
+    if(!chips.some(c=>c.g===name)){
+      const found=all.find(x=>x.g===name)||{g:name,d:'કચ્છ'};
+      chips.push(found);
+    }
+  });
+  wrap.innerHTML='';
+  chips.forEach(v=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='v-chip'+(cur===v.g||dv(cur)===dv(v.g)?' active':'');
+    b.textContent=v.g;
+    b.onclick=()=>applyVillage(v);
+    wrap.appendChild(b);
+  });
+}
+function renderVillageResults(rawQ){
+  const box=$('villageResults');
+  const q=rawQ.trim().toLowerCase();
+  $('villageClear').classList.toggle('show',rawQ.length>0);
+  const all=window.VILLAGE_LIST||[];
+  const recent=getRecentVillages();
+  const merged=[...recent];
+  all.forEach(v=>{if(!merged.some(m=>m.g===v.g)) merged.push(v);});
+
+  const matches=q
+    ? merged.filter(v=>{
+        const g=(v.g||'').toLowerCase();
+        const dg=dv(v.g||'').toLowerCase();
+        const e=(v.e||'').toLowerCase();
+        const d=(v.d||'').toLowerCase();
+        return g.includes(q)||dg.includes(q)||e.includes(q)||d.includes(q);
+      })
+    : merged.slice(0,12);
+
+  box.innerHTML='';
+  matches.slice(0,20).forEach(v=>{
+    const div=document.createElement('div');
+    div.className='v-item';
+    div.setAttribute('role','option');
+    const meta=[v.d,v.jn].filter(Boolean).join(' · ');
+    div.innerHTML=`<span class="v-item-name">${v.g}</span>${meta?`<span class="v-item-meta">${meta}</span>`:''}`;
+    div.onclick=()=>applyVillage(v);
+    box.appendChild(div);
+  });
+
+  if(q && !matches.some(v=>v.g.toLowerCase()===q||dv(v.g).toLowerCase()===q)){
+    const custom=document.createElement('div');
+    custom.className='v-item custom';
+    custom.innerHTML=`<span>+ “${rawQ.trim()}” ગ્રામ તરીકે પસંદ કરો</span><span class="v-item-meta">નવું ગામ</span>`;
+    custom.onclick=()=>applyVillage({g:rawQ.trim(),d:$('i-desh').value.trim()||'કચ્છ'});
+    box.appendChild(custom);
+  }
+  box.classList.toggle('show', box.children.length>0);
+}
+$('villageSearch').addEventListener('focus',()=>renderVillageResults($('villageSearch').value));
+$('villageSearch').addEventListener('input',(e)=>renderVillageResults(e.target.value));
+$('villageClear').onclick=()=>{$('villageSearch').value='';$('villageClear').classList.remove('show');renderVillageResults('');$('villageSearch').focus();};
+document.addEventListener('click',(e)=>{if(!$('villageBox').contains(e.target)) $('villageResults').classList.remove('show');});
+renderVillageQuick();
 
 /* ===== સ્થળ ઓટો: ગામ, દેશ, જળાશય-તટ ===== */
 function getLL(){
@@ -707,6 +889,7 @@ $('i-date').addEventListener('change',calc);$('i-time').addEventListener('change
 
 try{['i-desh','i-gram','i-mgram','i-tat','i-jal','i-jalname'].forEach(k=>{const s=localStorage.getItem('pujan3_'+k);if(s!==null)$(k).value=s;});
     if($('i-mgram').value!==$('i-gram').value) mTouched=true;}catch(e){}
+renderVillageQuick();
 
 (function init(){
   const n=new Date();
