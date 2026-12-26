@@ -1,10 +1,18 @@
 <!DOCTYPE html>
-<html lang="gu-Deva">
+<html lang="gu-Deva" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#4c254f">
+<meta name="theme-color" content="#281c2a">
+<script>
+try {
+  if (localStorage.getItem('pujan_theme') === 'light') {
+    document.documentElement.dataset.theme = 'light';
+    document.querySelector('meta[name="theme-color"]').content = '#4c254f';
+  }
+} catch (e) {}
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -521,7 +529,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
     </div>
     <div class="tools">
       <button class="icon-btn install-btn" id="installBtn" type="button">इंस्टोल</button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="थीम बदलो">🌙</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="थीम बदलो" aria-pressed="true">☀️</button>
       <button class="icon-btn" id="fm" type="button" aria-label="अक्षर नाना करो">A−</button>
       <button class="icon-btn" id="fp" type="button" aria-label="अक्षर मोटा करो">A+</button>
     </div>
@@ -678,16 +686,12 @@ function applyTheme(t){
   $('themeBtn').textContent=t==='dark'?'☀️':'🌙';
   $('themeBtn').setAttribute('aria-pressed', t==='dark');
   document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#281c2a':'#4c254f';
-  try{localStorage.setItem('pujan_theme',t);}catch(e){}
 }
-(function(){
-  let saved='light';
-  try{saved=localStorage.getItem('pujan_theme')||'light';}catch(e){}
-  applyTheme(saved);
-})();
+applyTheme(document.documentElement.dataset.theme);
 $('themeBtn').onclick=()=>{
-  const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
-  applyTheme(cur==='dark'?'light':'dark');
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  applyTheme(next);
+  try{localStorage.setItem('pujan_theme',next);}catch(e){}
 };
 
 /* Install prompt */
