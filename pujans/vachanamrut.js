@@ -97,7 +97,7 @@ window.PUJANS['vachanamrut'] = {
       ),
       SEC('s-aarti-dand','આરતી-પ્રાર્થના','૫. આરતી, દંડવત પ્રણામ અને પ્રાર્થના',
         G('(હવે, શાસ્ત્રસ્વરૂપ પરમાત્માની આરતી ઉતારજો)')+
-        `<div class="ver">`+sadguruStanzas.map(v=>`<div class="stz">${ALT(v)}</div>`).join('')+`</div>`+
+        `<div class="ver" data-reading-label="आरती">`+sadguruStanzas.map(v=>`<div class="stz">${ALT(v)}</div>`).join('')+`</div>`+
         S(['देवाभिवन्दनम् आत्माभिवन्दनं लोकाभिवन्दनम् आरार्तिकं समर्पयामि ।'])+
         S(['यानि कानि च पापानि जन्मान्तरकृतानि च ।','तानि सर्वाणि नश्यन्तु प्रदक्षिणा पदे पदे ॥'])+
         STEP('॥ दण्डवत प्रणामः ॥',

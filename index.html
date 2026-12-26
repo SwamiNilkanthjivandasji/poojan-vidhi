@@ -481,7 +481,69 @@ table.tb{width:100%;border-collapse:collapse;font-size:.88em;margin:8px 0}
   .mantra,.sank { border:1px solid var(--gold-soft); border-radius:9px; padding:clamp(12px,3vw,24px) }
   .mantra { font-size:1.06em; line-height:1.95 }
   .sank { border-inline-start:3px solid var(--gold); line-height:2.05 }
+  #content [data-reading-label]::before {
+    content:attr(data-reading-label); display:block; margin-bottom:.35em;
+    font:700 .72em/1.5 var(--dev); letter-spacing:.02em
+  }
+  #content .guide { margin-block:1em; color:var(--tint-ink); background:var(--tint) }
+  #content .guide::before { color:var(--tint-ink) }
+  #content .guide + .guide { margin-top:-.55em }
+  #content .guide + .guide::before { display:none }
+  #content .sk {
+    padding:.55em .15em .65em; margin:.75em 0; color:var(--ink); font-size:1.025em;
+    text-wrap:pretty; border-bottom:1px solid var(--line)
+  }
+  #content .sk::before { color:var(--muted) }
+  #content .sk + .sk { margin-top:.2em }
+  #content .sk[data-reading-label="श्लोक"] + .sk[data-reading-label="श्लोक"]::before { display:none }
+  #content .sk .al + .al { margin-top:.45em }
+  #content .sk.left {
+    padding:.3em .75em; border:1px solid var(--line); border-radius:8px; background:var(--surface);
+    line-height:1.8
+  }
+  #content .sk.left .al + .al { margin-top:0; border-top:1px solid var(--line) }
+  #content .sk.left .al { padding:.25em 0 }
+  #content .mantra { margin-block:.8em 1.05em; background:var(--surface); color:var(--ink); border-color:var(--line); border-bottom:2px solid var(--gold-soft) }
+  #content .mantra::before { color:var(--vermilion) }
+  #content :is(.sk,.ver,.pad,.jay) .al { color:inherit }
+  #content .jay { color:var(--maroon); font-size:.96em; margin-block:1em; padding:.5em 0 }
+  #content .ver,#content .pad {
+    margin-block:1em; padding:clamp(12px,3vw,24px); border:1px solid var(--gold-soft);
+    border-radius:12px; background:var(--mantra-bg); color:var(--ink);
+    font-family:var(--dev-serif); line-height:1.9; overflow-wrap:anywhere
+  }
+  #content .ver::before { color:var(--mantra-ink); margin-bottom:.75em }
+  #content .verse-heading { color:var(--maroon); margin:1em 0 .35em; font:700 1em/1.6 var(--dev-serif) }
+  #content .verse-heading + .ver { margin-top:0 }
+  #content .verse-heading + .ver::before { display:none }
+  #content .ver .stz { margin:0; text-wrap:pretty }
+  #content .verse-end { white-space:nowrap }
+  #content .ver .stz + .stz,#content .pad p + p {
+    border-top:1px solid var(--gold-soft); margin-top:.7em; padding-top:.7em
+  }
+  #content .pad h3 { color:var(--mantra-ink); margin:0 0 .6em }
+  #content .sank::before { color:var(--vermilion) }
+  #content .st-head { justify-content:flex-start }
+  #content .st-title { text-align:start; background:none; padding-inline:0 }
+  #content .step { border-color:var(--gold-soft); padding-top:1em }
+  #content .step:first-of-type { padding-top:0 }
+  #content .ref { background:var(--surface); max-width:100%; line-height:1.5 }
   .tb tr:nth-child(even) td { background:var(--surface) }
+  #content .tb td { text-align:start; line-height:1.8 }
+  #content .tb td[data-label]::before { text-align:start }
+  #content .tb caption { caption-side:top; text-align:start; font-weight:700; color:var(--maroon); margin:1em 0 .45em }
+  #content .samagri-list { padding-inline-start:1.2em; margin:0 }
+  #content .samagri-list li::marker { color:var(--gold) }
+  #content .samagri-list li + li { margin-top:.25em }
+  #content .two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  #content .two>div { background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:12px 13px; font-size:.9em }
+  #content .two h4 { color:var(--maroon); margin:0 0 .35em }
+  #content .two h4:not(:first-child) { margin-top:.75em }
+  @media(max-width:560px) {
+    #content .two { grid-template-columns:minmax(0,1fr) }
+    #content .tb caption { display:block }
+    #content .tb td { padding-inline:12px }
+  }
 
   .bottom-dock,[data-theme="dark"] .bottom-dock { background:var(--card); border-color:var(--line) }
   .dock-inner { max-width:600px; gap:6px }
@@ -782,17 +844,18 @@ document.addEventListener('visibilitychange',()=>{
 /* HTML Helpers passed to pujan files (बधुं देवनागरी लिपिमां) */
 let K=0;
 const G2=h=>`<span class="al g${K++%2}">${dv(h)}</span>`;
-const ALT=h=>G2(h);
+const ALT=h=>G2(dv(h).replace(/(\S+[ \t]+)?॥[ \t]*[०-९]+[ \t]*॥(?=\s*$)/u,tail=>'<span class="verse-end">'+tail+'</span>'));
 const ALA=a=>a.map(G2).join('');
 const J=a=>`<div class="jay">${ALA(a)}</div>`;
-const G=t=>`<div class="guide">${dv(t)}</div>`;
+const G=t=>`<aside class="guide" data-reading-label="सूचना">${dv(t)}</aside>`;
 const S=(a,ref,cls,n)=>{
   const b=a.map(dv); if(ref) b[b.length-1]+=` <span class="ref">${dv(ref)}</span>`;
   const g=n||b.length, out=[];
   for(let i=0;i<b.length;i+=g) out.push(b.slice(i,i+g).join('<br>'));
-  return `<div class="sk ${cls||''}">${out.map(G2).join('')}</div>`;
+  const label=cls==='doha'?'दोहा':cls==='chaupai'?'चौपाई':cls==='left'||(a.length===1&&!ref)?'':'श्लोक';
+  return `<div class="sk ${cls||''}"${label?` data-reading-label="${label}"`:''}>${out.map(G2).join('')}</div>`;
 };
-const M=t=>`<div class="mantra">${dv(t)}</div>`;
+const M=t=>`<div class="mantra" data-reading-label="मंत्र">${dv(t)}</div>`;
 const STEP=(title,inner)=>`<div class="step"><div class="st-head"><h3 class="st-title">${dv(title)}</h3></div>${dv(inner)}</div>`;
 const SEC=(id,nav,title,inner)=>`<section class="sec" id="${id}" data-nav="${dv(nav)}"><h2>${dv(title)}</h2>${dv(inner)}</section>`;
 const PAD=(title,verses)=>`<div class="pad"><h3>${dv(title)}</h3>${verses.map(v=>Array.isArray(v)?`<p>${ALT(v[0]+'<br>'+v[1])}</p>`:`<p>${ALT(v)}</p>`).join('')}</div>`;
@@ -1061,8 +1124,28 @@ function buildSectionSheet(){
 }
 
 function decorateContent(){
-  /* मोबईलमां सामग्री टेबलना प्रत्येक खाने तेनुं हेडिंग (data-label) देखाडवुं */
-  $('content').querySelectorAll('table.tb').forEach(tb=>{
+  const content=$('content');
+  content.querySelectorAll('.sank').forEach(block=>block.dataset.readingLabel='संकल्प');
+
+  // Keep the source order while making the supply cells readable as lists.
+  content.querySelectorAll('#s-samagri table.tb td').forEach(cell=>{
+    if(!cell.querySelector('br'))return;
+    const list=document.createElement('ul');
+    list.className='samagri-list';
+    let item=document.createElement('li');
+    for(const node of [...cell.childNodes]){
+      if(node.nodeName==='BR'){
+        if(item.textContent.trim())list.append(item);
+        item=document.createElement('li');
+      }else{
+        item.append(node);
+      }
+    }
+    if(item.textContent.trim())list.append(item);
+    cell.replaceChildren(list);
+  });
+
+  content.querySelectorAll('table.tb').forEach(tb=>{
     const ths=[...tb.querySelectorAll('th')].map(th=>th.textContent.trim());
     if(!ths.length) return;
     tb.querySelectorAll('tr').forEach(tr=>{
