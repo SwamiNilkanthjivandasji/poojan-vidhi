@@ -1,6 +1,6 @@
 importScripts('./pujans/list.js');
 
-const APP_VERSION = 'pujan-v2.9.0';
+const APP_VERSION = 'pujan-v2.21.0';
 const CACHE_NAME = `pujan-cache-${APP_VERSION}`;
 
 const PUJAN_FILES = (self.PUJAN_LIST || []).map((item) => './' + item.file.replace(/^\.?\//, ''));
@@ -8,6 +8,8 @@ const PUJAN_FILES = (self.PUJAN_LIST || []).map((item) => './' + item.file.repla
 const CORE_ASSETS = [
   './',
   './index.html',
+  './images/poojan-banner.jpg',
+  ...(self.PUJAN_LIST || []).map(({ id }) => `./images/${id}.jpg`),
   './manifest.json',
   './pujans/list.js',
   './pujans/villages.js',
@@ -20,7 +22,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS.map(asset => new Request(asset, { cache: 'reload' }))))
   );
   self.skipWaiting();
 });
@@ -47,7 +49,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, event.request.mode === 'navigate' ? { cache: 'no-cache' } : {})
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
@@ -55,6 +57,13 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('./index.html')) || Response.error();
+        }
+        return Response.error();
+      })
   );
 });
